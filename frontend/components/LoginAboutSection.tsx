@@ -1,6 +1,7 @@
 "use client";
 
 import { useFitHeading } from "./useFitHeading";
+import FlexCarousel from "./sliders/components/NewCarousel";
 
 export default function LoginAboutSection() {
   const headingRef = useFitHeading();
@@ -14,7 +15,8 @@ export default function LoginAboutSection() {
     >
       <h2
         id="login-about-title"
-        className="-mx-4 mt-[2cm] w-[calc(100%+2rem)] whitespace-nowrap text-center font-light leading-[1.05] tracking-normal text-[#E8E1D6] sm:-mx-8 sm:w-[calc(100%+4rem)]"
+        className="-mx-4 w-[calc(100%+2rem)] whitespace-nowrap text-center font-light leading-[1.05] tracking-normal text-[#E8E1D6] sm:-mx-8 sm:w-[calc(100%+4rem)]"
+        style={{ marginTop: "2cm" }}
       >
         <span ref={headingRef} className="inline-block whitespace-nowrap">
           About us
@@ -36,17 +38,36 @@ export default function LoginAboutSection() {
         </p>
       </div>
 
-      {/* Reference video — replaces the CSS carousel */}
-      <div className="-mx-16 mt-[2cm] w-[calc(100%+8rem)] sm:-mx-32 sm:w-[calc(100%+16rem)] lg:-mx-[20vw] lg:w-[calc(100%+40vw)]">
-        <video
-          src="/about-us-reference.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          aria-label="OneGo creative showcase"
-          className="block h-auto w-full object-cover"
-        />
+      <div
+        className="-mx-16 w-[calc(100%+8rem)] sm:-mx-32 sm:w-[calc(100%+16rem)] lg:-mx-[20vw] lg:w-[calc(100%+40vw)]"
+        style={{ marginTop: "2cm" }}
+      >
+        <div className="aspect-[8/3] w-full">
+          <FlexCarousel
+            items={[
+              { src: "/collage/1.png", alt: "OneGo collage image 1" },
+              { src: "/collage/2.png", alt: "OneGo collage image 2" },
+              { src: "/collage/3.png", alt: "OneGo collage image 3" },
+              { src: "/collage/4.png", alt: "OneGo collage image 4" },
+              { src: "/collage/5.png", alt: "OneGo collage image 5" },
+            ]}
+            preset="roll"
+            intro="rise"
+            cardHeight={1}
+            gap={10}
+            bend={0.7}
+            squeeze={0}
+            radius={0}
+            fit="portrait"
+            dispersion={0.9}
+            liquid={0.8}
+            followCursor={false}
+            focusOnClick
+            captions={false}
+            autoplay
+            captureWheel={false}
+          />
+        </div>
       </div>
       <p className="-mx-4 mt-[2cm] w-[calc(100%+2rem)] text-justify text-[clamp(6px,1.6vw,12px)] leading-[1.35] text-white/45 sm:-mx-8 sm:w-[calc(100%+4rem)]">
         onego makes it easier to create an online portfolio without writing code. 
