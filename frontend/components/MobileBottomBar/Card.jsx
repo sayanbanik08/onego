@@ -272,7 +272,7 @@ const Card = () => {
     const newIndex = Math.round(drag.position);
     setActiveIndex(newIndex);
     setIsDragging(false);
-    const targetSections = ['#top', '#login-about', '#login-tools', '#login-section-title'];
+    const targetSections = ['#home-section', '#login-about', '#login-tools', '#login-section-title'];
     if (targetSections[newIndex]) {
       const el = document.querySelector(targetSections[newIndex]);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -363,7 +363,7 @@ const Card = () => {
         onPointerUp={stopDragging}
         onPointerCancel={stopDragging}
       >
-        <a href="#top" draggable="false" className={activeIndex === 0 ? 'active' : ''} data-index={0} onClick={(event) => handleItemClick(event, 0, '#top')}>
+        <a href="#home-section" draggable="false" className={activeIndex === 0 ? 'active' : ''} data-index={0} onClick={(event) => handleItemClick(event, 0, '#home-section')}>
           <Home />
           <span>Home</span>
         </a>

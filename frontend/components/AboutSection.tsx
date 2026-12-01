@@ -115,7 +115,7 @@ export default function AboutSection() {
 
       <div
         ref={videoRef}
-        className="-mx-16 mt-[2cm] aspect-[16/9] w-[calc(100%+8rem)] bg-white/[0.03] sm:-mx-32 sm:w-[calc(100%+16rem)] lg:-mx-[20vw] lg:w-[calc(100%+40vw)]"
+        className="-mx-16 mt-[2cm] w-[calc(100%+8rem)] sm:-mx-32 sm:w-[calc(100%+16rem)] lg:-mx-[20vw] lg:w-[calc(100%+40vw)]"
       >
         {videoVisible && (
           <video
@@ -126,7 +126,7 @@ export default function AboutSection() {
             playsInline
             preload="metadata"
             aria-label="OneGo music showcase"
-            className="block h-full w-full object-cover"
+            className="block h-auto w-full"
           />
         )}
       </div>
