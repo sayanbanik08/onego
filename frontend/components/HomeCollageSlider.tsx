@@ -3,11 +3,11 @@
 import CircularCarousel from "./sliders/components/HeroCarousel";
 
 const baseItems = [
-  { src: "/collage/1.png", alt: "Create Typography Poster" },
-  { src: "/collage/2.png", alt: "Your Typography Poster" },
-  { src: "/collage/3.png", alt: "Portfolio Typography Poster" },
-  { src: "/collage/4.png", alt: "In Typography Poster" },
-  { src: "/collage/5.png", alt: "OneGo Typography Poster" },
+  { src: "/collage/1.avif", alt: "Create Typography Poster" },
+  { src: "/collage/2.avif", alt: "Your Typography Poster" },
+  { src: "/collage/3.avif", alt: "Portfolio Typography Poster" },
+  { src: "/collage/4.avif", alt: "In Typography Poster" },
+  { src: "/collage/5.avif", alt: "OneGo Typography Poster" },
   
 ];
 

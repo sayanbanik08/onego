@@ -56,7 +56,7 @@ export default function LoginHeroSection() {
         {/* ── Sticker / 3D Characters panel ── */}
         <div className="relative h-[56vw] min-h-[300px] w-full lg:h-[620px] lg:w-[54%]">
           <Image
-            src="/login-sticker-bg.jpg"
+            src="/login-sticker-bg.avif"
             alt="Colorful 3D creative characters and tools"
             fill
             priority

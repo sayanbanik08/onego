@@ -1,10 +1,38 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { useFitHeading } from "./useFitHeading";
-import FlexCarousel from "./sliders/components/NewCarousel";
+
+const FlexCarousel = dynamic(
+  () => import("./sliders/components/NewCarousel"),
+  {
+    ssr: false,
+    loading: () => <div className="h-full w-full animate-pulse bg-white/[0.03]" />,
+  },
+);
 
 export default function AboutSection() {
   const headingRef = useFitHeading();
+  const videoRef = useRef<HTMLDivElement>(null);
+  const [videoVisible, setVideoVisible] = useState(false);
+
+  useEffect(() => {
+    const target = videoRef.current;
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVideoVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "500px 0px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
@@ -45,11 +73,11 @@ export default function AboutSection() {
         <div className="aspect-[8/3] w-full">
           <FlexCarousel
             items={[
-              { src: "/collage/1.png", alt: "OneGo collage image 1" },
-              { src: "/collage/2.png", alt: "OneGo collage image 2" },
-              { src: "/collage/3.png", alt: "OneGo collage image 3" },
-              { src: "/collage/4.png", alt: "OneGo collage image 4" },
-              { src: "/collage/5.png", alt: "OneGo collage image 5" },
+              { src: "/collage/1.avif", alt: "OneGo collage image 1" },
+              { src: "/collage/2.avif", alt: "OneGo collage image 2" },
+              { src: "/collage/3.avif", alt: "OneGo collage image 3" },
+              { src: "/collage/4.avif", alt: "OneGo collage image 4" },
+              { src: "/collage/5.avif", alt: "OneGo collage image 5" },
             ]}
             preset="roll"
             intro="rise"
@@ -85,16 +113,22 @@ export default function AboutSection() {
         and build an online presence that feels like yours.
       </p>
 
-      <div className="-mx-16 mt-[2cm] w-[calc(100%+8rem)] sm:-mx-32 sm:w-[calc(100%+16rem)] lg:-mx-[20vw] lg:w-[calc(100%+40vw)]">
-        <video
-          src="/about-us-content-02.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          aria-label="OneGo music showcase"
-          className="block h-auto w-full object-cover"
-        />
+      <div
+        ref={videoRef}
+        className="-mx-16 mt-[2cm] aspect-[16/9] w-[calc(100%+8rem)] bg-white/[0.03] sm:-mx-32 sm:w-[calc(100%+16rem)] lg:-mx-[20vw] lg:w-[calc(100%+40vw)]"
+      >
+        {videoVisible && (
+          <video
+            src="/about-us-content-02.optimized.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            aria-label="OneGo music showcase"
+            className="block h-full w-full object-cover"
+          />
+        )}
       </div>
     </section>
   );
