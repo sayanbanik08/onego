@@ -51,7 +51,7 @@ const footerPillars = [
   },
 ];
 
-export default function LoginFooter() {
+export default function Footer() {
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [transitionEnabled, setTransitionEnabled] = useState(true);

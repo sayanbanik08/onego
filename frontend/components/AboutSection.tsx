@@ -3,7 +3,7 @@
 import { useFitHeading } from "./useFitHeading";
 import FlexCarousel from "./sliders/components/NewCarousel";
 
-export default function LoginAboutSection() {
+export default function AboutSection() {
   const headingRef = useFitHeading();
 
   return (

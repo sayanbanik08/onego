@@ -36,7 +36,7 @@ const toolsData: ToolItem[] = [
   { id: 20, name: "Star Comet",    category: "Insights",     desc: "Realtime traffic & visitor metrics", glow: "#C084FC", icon: "/tools/tool_20.png" },
 ];
 
-export default function LoginToolsSection() {
+export default function ToolsSection() {
   const [hoveredTool, setHoveredTool] = useState<ToolItem | null>(null);
   const headingRef = useFitHeading();
 

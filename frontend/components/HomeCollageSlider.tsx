@@ -13,9 +13,9 @@ const baseItems = [
 
 const items = [...baseItems, ...baseItems];
 
-export default function LoginCollageSlider() {
+export default function HomeCollageSlider() {
   return (
-    <div className="-mt-5 relative h-dvh max-h-dvh w-full overflow-hidden">
+    <div id="home-section" className="-mt-5 relative h-dvh max-h-dvh w-full overflow-hidden">
       <div className="w-[120vh] sm:w-[210vh] max-w-[1831px] h-[45dvh] sm:h-[120dvh] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-45 absolute">
         <CircularCarousel
           items={items}

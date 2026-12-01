@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export default function LoginHeader3D() {
+export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // 1024 ke niche jaate hi menu auto-close
@@ -16,13 +16,8 @@ export default function LoginHeader3D() {
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
-    e.preventDefault();
+  const handleNavClick = () => {
     setIsMenuOpen(false);
-    const el = document.querySelector(targetId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
   };
 
   return (
@@ -41,7 +36,8 @@ export default function LoginHeader3D() {
 
           <div className="flex items-center gap-8">
             <Link
-              href="/"
+              href="/home"
+              scroll={false}
               className="flex items-center text-[#E8E1D6] transition-opacity hover:opacity-70"
               aria-label="OneGo home"
             >
@@ -94,10 +90,10 @@ export default function LoginHeader3D() {
             aria-hidden={!isMenuOpen}
           >
             <nav className="my-auto flex flex-col gap-[clamp(2rem,5vh,4.5rem)] text-[#E8E1D6]" style={{ fontFamily: "var(--font-comfortaa)" }}>
-              <Link href="#top" onClick={(e) => handleNavClick(e, "#top")} className="text-[clamp(4.5rem,10.8vh,9.5rem)] font-light leading-none transition-opacity hover:opacity-60">Home</Link>
-              <Link href="#login-about" onClick={(e) => handleNavClick(e, "#login-about")} className="text-[clamp(4.5rem,10.8vh,9.5rem)] font-light leading-none transition-opacity hover:opacity-60">About</Link>
-              <Link href="#login-tools" onClick={(e) => handleNavClick(e, "#login-tools")} className="text-[clamp(4.5rem,10.8vh,9.5rem)] font-light leading-none transition-opacity hover:opacity-60">Tools</Link>
-              <Link href="#login-section-title" onClick={(e) => handleNavClick(e, "#login-section-title")} className="text-[clamp(4.5rem,10.8vh,9.5rem)] font-light leading-none transition-opacity hover:opacity-60">Login</Link>
+              <Link href="/home" scroll={false} onClick={handleNavClick} className="text-[clamp(4.5rem,10.8vh,9.5rem)] font-light leading-none transition-opacity hover:opacity-60">Home</Link>
+              <Link href="/about" scroll={false} onClick={handleNavClick} className="text-[clamp(4.5rem,10.8vh,9.5rem)] font-light leading-none transition-opacity hover:opacity-60">About</Link>
+              <Link href="/tools" scroll={false} onClick={handleNavClick} className="text-[clamp(4.5rem,10.8vh,9.5rem)] font-light leading-none transition-opacity hover:opacity-60">Tools</Link>
+              <Link href="/login" scroll={false} onClick={handleNavClick} className="text-[clamp(4.5rem,10.8vh,9.5rem)] font-light leading-none transition-opacity hover:opacity-60">Login</Link>
             </nav>
           </aside>
         </div>
