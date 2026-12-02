@@ -4,6 +4,7 @@ import { UserButton } from "@clerk/nextjs";
 import accDetailsGetter from "@/lib/clerkUser";;
 import SettingsMenu from "@/components/SettingsMenu";
 import SearchBox from "@/components/SearchBox";
+import { backendBaseUrl } from "@/lib/backendUrl";
 
 export default async function Dashboard() {
     const { isAuthenticated, getToken } = await auth();
@@ -28,11 +29,10 @@ export default async function Dashboard() {
     }
 
     // Account details Java backend ko bhejo
-    let response;
+    let response: Response;
     try {
         response = await fetch(
-            "https://onego-backend.onrender.com/api/account",
-            // "http://localhost:8080/api/account",
+            `${backendBaseUrl}/api/account`,
             {
                 method: "POST",
                 headers: {
@@ -44,18 +44,24 @@ export default async function Dashboard() {
             }
         );
     } catch (error) {
+        console.error("Could not reach the account backend:", error);
         redirect("/backend-error");
     }
 
-    // Agar backend se response ok nhi aata to login page pr bhej dena.
     if (!response.ok) {
-        throw new Error(
-            `Account API failed: ${response.status} ${response.statusText}`
+        console.error(
+            `Account API returned ${response.status} ${response.statusText}`
         );
+        redirect("/backend-error");
     }
 
-    // Java backend ka response object
-    const accountResult = await response.json();
+    let accountResult;
+    try {
+        accountResult = await response.json();
+    } catch (error) {
+        console.error("Account API returned an invalid response:", error);
+        redirect("/backend-error");
+    }
 
 
     return (

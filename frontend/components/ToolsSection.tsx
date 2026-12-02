@@ -43,7 +43,7 @@ export default function ToolsSection() {
   return (
     <section
       id="login-tools"
-      className="relative isolate flex w-full flex-col overflow-hidden bg-black pt-[2cm] pb-0 text-white"
+      className="relative isolate flex w-full flex-col overflow-x-clip bg-black pt-[2cm] pb-0 text-white"
       aria-labelledby="tools-section-title"
       style={{ fontFamily: "var(--font-comfortaa)" }}
     >
@@ -99,7 +99,7 @@ export default function ToolsSection() {
                 key={tool.id}
                 onMouseEnter={() => setHoveredTool(tool)}
                 onMouseLeave={() => setHoveredTool(null)}
-                className="group relative flex flex-col justify-between overflow-hidden border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.06] hover:shadow-[0_12px_36px_rgba(0,0,0,0.7)]"
+                className="group relative flex flex-col justify-between overflow-hidden border border-white/10 bg-white/[0.03] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.06] hover:shadow-[0_12px_36px_rgba(0,0,0,0.7)]"
               >
                 {/* Subtle colored backlight glow matching icon */}
                 <div

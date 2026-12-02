@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
+import { backendBaseUrl } from "@/lib/backendUrl";
 
 export default function ProfileVisibilityToggle() {
     const router = useRouter();
@@ -29,8 +30,7 @@ export default function ProfileVisibilityToggle() {
                 }
 
                 const response = await fetch(
-                    "https://onego-backend.onrender.com/api/privacy",
-                    // "http://localhost:8080/api/privacy",
+                    `${backendBaseUrl}/api/privacy`,
                     {
                         method: "GET",
                         headers: {
@@ -74,8 +74,7 @@ export default function ProfileVisibilityToggle() {
             }
 
             const response = await fetch(
-                "https://onego-backend.onrender.com/api/privacy",
-                // "http://localhost:8080/api/privacy",
+                `${backendBaseUrl}/api/privacy`,
                 {
                     method: "POST",
                     headers: {

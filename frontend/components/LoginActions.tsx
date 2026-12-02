@@ -115,11 +115,7 @@ export default function LoginActions() {
       setDragging(false);
       setDragX(max); // snap to end
       setTimeout(() => {
-        try {
-          openSignIn();
-        } catch {
-          // fallback
-        }
+        openSignIn({ forceRedirectUrl: "/dashboard" });
       }, 300);
     }
   }, [triggered, getMaxX, openSignIn]);

@@ -1,6 +1,7 @@
 "use client";
 
-import { ReactLenis } from "lenis/react";
+import { ReactLenis, useLenis } from "lenis/react";
+import type Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 
@@ -22,9 +23,6 @@ const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const scrollUpdatedPath = useRef<string | null>(null);
-  const pendingPath = useRef<string | null>(null);
   const reduceMotion = useSyncExternalStore(
     subscribeToReducedMotion,
     prefersReducedMotion,
@@ -39,6 +37,47 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  if (reduceMotion) {
+    return (
+      <>
+        <ScrollManager reduceMotion />
+        {children}
+      </>
+    );
+  }
+
+  return (
+    <ReactLenis
+      root
+      options={{
+        lerp: 0.1,
+        wheelMultiplier: 1.0,
+        smoothWheel: false,
+        syncTouch: false,
+      }}
+    >
+      <LenisScrollManager />
+      {children}
+    </ReactLenis>
+  );
+}
+
+function LenisScrollManager() {
+  const lenis = useLenis();
+  return <ScrollManager lenis={lenis} />;
+}
+
+function ScrollManager({
+  reduceMotion = false,
+  lenis,
+}: {
+  reduceMotion?: boolean;
+  lenis?: Lenis;
+}) {
+  const pathname = usePathname();
+  const scrollUpdatedPath = useRef<string | null>(null);
+  const pendingPath = useRef<string | null>(null);
+
   useEffect(() => {
     const section = landingSections.find((item) => item.path === pathname);
     if (!section) return;
@@ -50,13 +89,24 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     pendingPath.current = pathname;
 
     const frame = window.requestAnimationFrame(() => {
-      document.getElementById(section.id)?.scrollIntoView({
-        behavior: reduceMotion ? "auto" : "smooth",
+      const target = document.getElementById(section.id);
+      if (!target) return;
+
+      if (reduceMotion) {
+        target.scrollIntoView({ behavior: "auto" });
+        return;
+      }
+
+      if (!lenis) return;
+
+      lenis.scrollTo(target, {
+        duration: 2,
+        easing: (progress) => 1 - Math.pow(1 - progress, 4),
       });
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, [pathname, reduceMotion]);
+  }, [pathname, reduceMotion, lenis]);
 
   useEffect(() => {
     let frame = 0;
@@ -109,19 +159,5 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  if (reduceMotion) return <>{children}</>;
-
-  return (
-    <ReactLenis
-      root
-      options={{
-        lerp: 0.12,
-        wheelMultiplier: 1.0,
-        smoothWheel: true,
-        syncTouch: false,
-      }}
-    >
-      {children}
-    </ReactLenis>
-  );
+  return null;
 }
