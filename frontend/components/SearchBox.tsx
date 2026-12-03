@@ -9,7 +9,7 @@ type SearchBoxProps = {
 
 export default function SearchBox({ profilePhoto }: SearchBoxProps) {
     return (
-        <div className="flex items-center gap-3">
+        <div className="flex w-full items-center gap-3 sm:w-auto">
 
             {/* User Profile Photo */}
             {profilePhoto ? (
@@ -25,7 +25,7 @@ export default function SearchBox({ profilePhoto }: SearchBoxProps) {
             )}
 
             {/* Search Box */}
-            <div className="flex h-10 w-80 items-center rounded-full border border-gray-300 bg-white px-4 shadow-sm transition focus-within:border-gray-500 focus-within:shadow-md">
+            <div className="flex h-10 min-w-0 flex-1 items-center rounded-full border border-gray-300 bg-white px-4 shadow-sm transition focus-within:border-gray-500 focus-within:shadow-md sm:w-80 sm:flex-none">
 
                 <Search
                     size={18}

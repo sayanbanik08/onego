@@ -55,7 +55,7 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                     />
 
                     {/* Right Side Menu */}
-                    <div className="absolute top-0 right-0 h-full w-1/2 overflow-y-auto bg-white shadow-xl text-black">
+                    <div className="absolute top-0 right-0 h-full w-full overflow-y-auto bg-white text-black shadow-xl sm:w-1/2">
 
                         {/* Header */}
                         <div className="flex items-center justify-between p-5 border-b">
@@ -197,7 +197,7 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                                                 </h3>
 
                                                 <p className="mt-1 text-xs leading-5 text-gray-500">
-                                                    Control whether your OneGo profile is visible publicly.
+                                                    Control whether your onego profile is visible publicly.
                                                 </p>
                                             </div>
 

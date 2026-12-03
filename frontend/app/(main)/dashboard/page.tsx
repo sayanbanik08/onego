@@ -4,6 +4,7 @@ import { UserButton } from "@clerk/nextjs";
 import accDetailsGetter from "@/lib/clerkUser";;
 import SettingsMenu from "@/components/SettingsMenu";
 import SearchBox from "@/components/SearchBox";
+import Footer from "@/components/Footer";
 import { backendBaseUrl } from "@/lib/backendUrl";
 
 export default async function Dashboard() {
@@ -65,24 +66,25 @@ export default async function Dashboard() {
 
 
     return (
-        <div className="min-h-screen p-4">
+        <div className="mx-auto w-full max-w-[1831px]">
+            <div className="min-h-screen p-4">
 
-            {/* Top Bar */}
-            <div className="relative flex items-center justify-between">
+                {/* Top Bar */}
+                <div className="relative flex items-center justify-between">
 
-                {/* Search - Top Middle */}
-                <div className="absolute left-1/2 -translate-x-1/2">
-                    <SearchBox profilePhoto={accountResult.photo} />
+                    {/* Search - Top Middle */}
+                    <div className="relative min-w-0 flex-1 sm:absolute sm:left-1/2 sm:top-1/2 sm:w-auto sm:flex-none sm:-translate-x-1/2 sm:-translate-y-1/2">
+                        <SearchBox profilePhoto={accountResult.photo} />
+                    </div>
+
+                    {/* Right Side */}
+                    <div className="ml-auto flex shrink-0 items-center gap-2">
+                        <SettingsMenu accountResult={accountResult} />
+                        <UserButton />
+                    </div>
                 </div>
-
-                {/* Right Side */}
-                <div className="ml-auto flex items-center gap-2">
-                    <SettingsMenu accountResult={accountResult} />
-                    <UserButton />
-                </div>
-
             </div>
-
+            <Footer />
         </div>
     );
 }
