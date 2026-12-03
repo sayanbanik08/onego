@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import {
-    Settings,
     X,
     ChevronDown,
     ChevronUp,
     Trash2,
     Pencil
 } from "lucide-react";
+import Image from "next/image";
 import ProfileVisibilityToggle from "@/components/ProfileVisibilityToggle";
 import { useClerk } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
@@ -39,42 +39,66 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                 type="button"
                 aria-label="Dashboard Settings"
                 onClick={() => setIsOpen(true)}
-                className="p-2 rounded-full hover:bg-gray-100 transition"
+                className="-ml-px -mr-0.5 rounded-full p-0 transition"
             >
-                <Settings size={22} />
+                <Image
+                    src="/SettingIco.avif"
+                    alt=""
+                    width={45}
+                    height={45}
+                    preload
+                    unoptimized
+                    className="transition-all duration-700 ease-in-out hover:rotate-180 hover:drop-shadow-[0_0_6px_rgba(107,114,128,0.7)]"
+                />
             </button>
 
             {/* Side Menu */}
-            {isOpen && (
-                <div className="fixed inset-0 z-50">
+            <div
+                className={`fixed inset-0 z-50 ${isOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+                aria-hidden={!isOpen}
+                inert={!isOpen}
+            >
 
-                    {/* Background overlay */}
+                {/* Background overlay */}
+                <div
+                    className={`absolute inset-0 bg-black/20 transition-opacity duration-500 ease-in-out ${isOpen ? "opacity-100" : "opacity-0"}`}
+                    onClick={() => setIsOpen(false)}
+                />
+
+                {/* Right Side Menu */}
+                <div
+                    className="relative mx-auto h-full w-full max-w-[1831px] overflow-hidden pointer-events-none"
+                >
                     <div
-                        className="absolute inset-0 bg-black/20"
-                        onClick={() => setIsOpen(false)}
-                    />
+                        className={`settings-menu-scrollbar-hidden pointer-events-auto absolute top-0 right-0 flex h-full w-full flex-col overflow-y-auto bg-white/15 text-black shadow-xl backdrop-blur-xl transition-transform duration-700 ease-in-out @container sm:w-1/2 ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+                    >
 
-                    {/* Right Side Menu */}
-                    <div className="absolute top-0 right-0 h-full w-full overflow-y-auto bg-white text-black shadow-xl sm:w-1/2">
+                    {/* Header */}
+                    <div className="flex items-center justify-between p-5 border-b">
+                        <h2 className="text-[clamp(2rem,12cqi,6rem)] font-light uppercase tracking-wide text-white">
+                            Settings
+                        </h2>
 
-                        {/* Header */}
-                        <div className="flex items-center justify-between p-5 border-b">
-                            <h2 className="text-lg font-semibold">
-                                Settings
-                            </h2>
+                        <button
+                            type="button"
+                            aria-label="Close"
+                            onClick={() => setIsOpen(false)}
+                            className="p-2 rounded-full text-white transition hover:bg-white/25 hover:text-black"
+                        >
+                            <X size={22} />
+                        </button>
+                    </div>
 
-                            <button
-                                type="button"
-                                aria-label="Close"
-                                onClick={() => setIsOpen(false)}
-                                className="p-2 rounded-full hover:bg-gray-100 transition"
-                            >
-                                <X size={22} />
-                            </button>
-                        </div>
-
-                        {/* Menu Content */}
-                        <div className="p-5">
+                    {/* Menu Content */}
+                    <div
+                        className={`grid flex-1 grid-cols-1 p-5 transition-[grid-template-rows] duration-700 ease-in-out ${
+                            isAccountOpen || isProfileOpen
+                                ? "grid-rows-[0fr_auto_1fr]"
+                                : "grid-rows-[1fr_auto_1fr]"
+                        }`}
+                    >
+                        <div className="min-h-0" />
+                        <div className="min-h-0">
 
                             {/* ACCOUNT SETTING */}
                             <button
@@ -85,9 +109,11 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                                     setIsDashboardOpen(false);
                                 }}
                                 className="flex items-center justify-between w-full 
-                                text-left p-3 rounded-lg hover:bg-gray-100 transition"
+                                text-left p-3 rounded-lg text-white hover:bg-white/10 transition"
                             >
-                                <span>Account Setting</span>
+                                <span className="whitespace-nowrap text-[clamp(1rem,7.5cqi,4rem)] font-light uppercase tracking-wide">
+                                    Account Setting
+                                </span>
 
                                 {isAccountOpen ? (
                                     <ChevronUp size={20} />
@@ -97,20 +123,31 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                             </button>
 
                             {/* ACCOUNT DETAILS */}
-                            {isAccountOpen && (
+                            <div
+                                className={`overflow-hidden transition-[max-height,opacity] duration-900 ease-in-out ${
+                                    isAccountOpen
+                                        ? "max-h-[1200px] opacity-100"
+                                        : "max-h-0 opacity-0"
+                                }`}
+                                aria-hidden={!isAccountOpen}
+                                inert={!isAccountOpen}
+                            >
                                 <div className="mt-4 ml-2 mr-2 space-y-4">
 
                                     {/* Profile Card */}
-                                    <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                                    <div className="bg-white/40 p-5 shadow-sm">
 
                                         <div className="flex items-center gap-4">
 
                                             {/* Profile Photo */}
                                             <div className="relative shrink-0">
                                                 {accountResult.photo ? (
-                                                    <img
+                                                    <Image
                                                         src={accountResult.photo}
                                                         alt="Profile photo"
+                                                        width={64}
+                                                        height={64}
+                                                        unoptimized
                                                         className="h-16 w-16 rounded-full border border-gray-200 object-cover"
                                                     />
                                                 ) : (
@@ -138,20 +175,20 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                                                 {/* Name & Email */}
                                                 <div className="min-w-0">
                                                     <div className="flex items-center gap-2">
-                                                        <h3 className="truncate text-base font-semibold text-gray-900">
+                                                        <h3 className="truncate text-base font-semibold text-white">
                                                             {accountResult.full_name}
                                                         </h3>
 
                                                         <button
                                                             type="button"
                                                             aria-label="Edit full name"
-                                                            className="shrink-0 rounded-full p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                                                            className="shrink-0 rounded-full p-1 text-white transition hover:bg-gray-100 hover:text-gray-700"
                                                         >
                                                             <Pencil size={14} />
                                                         </button>
                                                     </div>
 
-                                                    <p className="mt-1 truncate text-sm text-gray-500">
+                                                    <p className="mt-1 truncate text-sm text-white">
                                                         {accountResult.email_id}
                                                     </p>
                                                 </div>
@@ -172,11 +209,11 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
 
                                         {/* Search ID */}
                                         <div className="mt-5 border-t border-gray-100 pt-4">
-                                            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                                            <p className="text-xs font-medium uppercase tracking-wide text-white">
                                                 Search By ID
                                             </p>
 
-                                            <div className="mt-2 rounded-xl bg-gray-50 px-4 py-3">
+                                            <div className="mt-2 bg-gray-50 px-4 py-3">
                                                 <p className="text-sm font-semibold tracking-wide text-gray-900">
                                                     {accountResult.search_by_id}
                                                 </p>
@@ -187,16 +224,16 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
 
 
                                     {/* Profile Visibility */}
-                                    <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                                    <div className="bg-white/40 p-5 shadow-sm">
 
                                         <div className="flex items-center justify-between gap-4">
 
                                             <div className="min-w-0">
-                                                <h3 className="text-sm font-semibold text-gray-900">
+                                                <h3 className="text-sm font-semibold text-white">
                                                     Profile Visibility
                                                 </h3>
 
-                                                <p className="mt-1 text-xs leading-5 text-gray-500">
+                                                <p className="mt-1 text-xs leading-5 text-black">
                                                     Control whether your onego profile is visible publicly.
                                                 </p>
                                             </div>
@@ -209,15 +246,15 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
 
                                     </div>
                                     {/* DANGER ZONE */}
-                                    <div className="rounded-2xl border border-red-200 bg-red-50/30 p-5 shadow-sm">
+                                    <div className="bg-white/40 p-5 shadow-sm">
 
                                         <div>
                                             <h3 className="text-sm font-semibold text-red-600">
                                                 Danger Zone
                                             </h3>
 
-                                            <p className="mt-1 text-xs leading-5 text-gray-500">
-                                                Permanently delete your OneGo account and all associated data.
+                                            <p className="mt-1 text-xs leading-5 text-black">
+                                                Permanently delete your onego account and all associated data.
                                             </p>
                                         </div>
 
@@ -239,20 +276,22 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                                     </div>
 
                                 </div>
-                            )}
+                            </div>
 
                             {/* PROFILE SETTING */}
                             {!isAccountOpen && (
-                                <div>
+                                <div className="mt-19">
                                     <button
                                         type="button"
                                         onClick={() =>
                                             setIsProfileOpen(!isProfileOpen)
                                         }
                                         className="flex items-center justify-between w-full 
-                                        text-left p-3 rounded-lg hover:bg-gray-100 transition"
+                                        text-left p-3 rounded-lg text-white hover:bg-white/10 transition"
                                     >
-                                        <span>Profile Setting</span>
+                                        <span className="whitespace-nowrap text-[clamp(1rem,7.5cqi,4rem)] font-light uppercase tracking-wide">
+                                            Profile Setting
+                                        </span>
 
                                         {isProfileOpen ? (
                                             <ChevronUp size={20} />
@@ -261,7 +300,15 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                                         )}
                                     </button>
 
-                                    {isProfileOpen && (
+                                    <div
+                                        className={`overflow-hidden transition-[max-height,opacity] duration-900 ease-in-out ${
+                                            isProfileOpen
+                                                ? "max-h-[600px] opacity-100"
+                                                : "max-h-0 opacity-0"
+                                        }`}
+                                        aria-hidden={!isProfileOpen}
+                                        inert={!isProfileOpen}
+                                    >
                                         <div className="ml-4">
 
                                             {/* DASHBOARD SETTING */}
@@ -273,9 +320,9 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                                                     )
                                                 }
                                                 className="flex items-center justify-between 
-                                                w-full text-left p-3 rounded-lg hover:bg-gray-100 transition"
+                                                w-full text-left p-3 rounded-lg text-white hover:bg-white/10 transition"
                                             >
-                                                <span>
+                                                <span className="whitespace-nowrap text-[clamp(1rem,3.75cqi,2rem)] font-light uppercase tracking-wide">
                                                     Dashboard Setting
                                                 </span>
 
@@ -286,9 +333,17 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                                                 )}
                                             </button>
 
-                                            {isDashboardOpen && (
-                                                <div className="ml-4">
-                                                    <button className="block w-full text-left p-3 rounded-lg hover:bg-gray-100 transition">
+                                            <div
+                                                className={`overflow-hidden transition-[max-height,opacity] duration-900 ease-in-out ${
+                                                    isDashboardOpen
+                                                        ? "max-h-[300px] opacity-100"
+                                                        : "max-h-0 opacity-0"
+                                                }`}
+                                                aria-hidden={!isDashboardOpen}
+                                                inert={!isDashboardOpen}
+                                            >
+                                                <div className="ml-4 space-y-7">
+                                                    <button className="block w-full whitespace-nowrap text-left p-3 rounded-lg text-[clamp(1.0625rem,2.75cqi,1.375rem)] text-white hover:bg-white/10 transition">
                                                         Default Template
                                                     </button>
 
@@ -298,20 +353,22 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                                                             setIsOpen(false);
                                                             router.push("/dashboard/custom-template");
                                                         }}
-                                                        className="block w-full text-left p-3 rounded-lg hover:bg-gray-100 transition"
+                                                        className="block w-full whitespace-nowrap text-left p-3 rounded-lg text-[clamp(1.0625rem,2.75cqi,1.375rem)] text-white hover:bg-white/10 transition"
                                                     >
                                                         Custom Template
                                                     </button>
                                                 </div>
-                                            )}
+                                            </div>
                                         </div>
-                                    )}
+                                    </div>
                                 </div>
                             )}
                         </div>
-                    </div>
+                        <div className="min-h-0" />
                 </div>
-            )}
+            </div>
+            </div>
+            </div>
         </>
     );
 }

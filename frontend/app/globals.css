@@ -37,6 +37,15 @@ html.login-page-scrollbar-hidden::-webkit-scrollbar {
   display: none;
 }
 
+.settings-menu-scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.settings-menu-scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
 
 
 body {

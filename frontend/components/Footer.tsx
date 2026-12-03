@@ -149,7 +149,7 @@ export default function Footer() {
                     aria-hidden={index >= footerPillars.length}
                   >
                     <div>
-                      <p className="font-mono text-xs font-medium text-[#E8E1D6]">{pillar.number}</p>
+                      <p className="text-xs font-medium text-[#E8E1D6]">{pillar.number}</p>
                       <h3 className="mt-5 text-xl font-semibold text-[#E8E1D6] sm:text-2xl">
                         {pillar.title}
                       </h3>
@@ -167,7 +167,7 @@ export default function Footer() {
           </div>
 
           <div className="flex items-center justify-end gap-4 pt-4">
-            <p aria-live="polite" className="font-mono text-xs font-medium text-[#E8E1D6]">
+            <p aria-live="polite" className="text-xs font-medium text-[#E8E1D6]">
               {String((activeSlideIndex % footerPillars.length) + 1).padStart(2, "0")} / {String(footerPillars.length).padStart(2, "0")}
             </p>
             <div className="flex gap-2">
