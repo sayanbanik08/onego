@@ -44,8 +44,8 @@ export default function SettingsMenu({ accountResult }: SettingsMenuProps) {
                 <Image
                     src="/SettingIco.avif"
                     alt=""
-                    width={45}
-                    height={45}
+                    width={40}
+                    height={40}
                     preload
                     unoptimized
                     className="transition-all duration-700 ease-in-out hover:rotate-180 hover:drop-shadow-[0_0_6px_rgba(107,114,128,0.7)]"

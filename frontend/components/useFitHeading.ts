@@ -16,14 +16,14 @@ export function useFitHeading(): RefObject<HTMLSpanElement | null> {
       const availableWidth = container.clientWidth;
       if (!availableWidth) return;
 
-      let low = 16;
+      let low = 1;
       let high = 1200;
 
       for (let i = 0; i < 24; i += 1) {
         const nextSize = (low + high) / 2;
         element.style.fontSize = `${nextSize}px`;
 
-        if (element.scrollWidth <= availableWidth) {
+        if (element.getBoundingClientRect().width <= availableWidth) {
           low = nextSize;
         } else {
           high = nextSize;

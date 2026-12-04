@@ -198,11 +198,11 @@ export default function Footer() {
           <div>
             <p className="text-3xl font-bold tracking-tight text-[#E8E1D6]">onego</p>
             <p className="mt-2 text-sm text-white/60">
-              Your story, beautifully told.
+              Make your portfolio
             </p>
           </div>
           <p className="flex items-center gap-2 text-sm text-white/60">
-            Made for what you make
+            in onego.
           </p>
         </div>
       </div>

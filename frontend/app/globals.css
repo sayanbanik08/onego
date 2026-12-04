@@ -86,6 +86,46 @@ html.login-cursor-enabled [contenteditable="true"] {
   will-change: transform;
 }
 
+@keyframes ide-skeleton-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.ide-skeleton-glow {
+  position: relative;
+  overflow: hidden;
+}
+
+.ide-skeleton-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.03) 20%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.03) 80%,
+    transparent 100%
+  );
+  animation: ide-skeleton-shimmer 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: var(--shimmer-delay, 0s);
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ide-skeleton-glow::after {
+    animation: none;
+    display: none;
+  }
+}
+
 /* 
   app/globals.css
   Ye poori OneGo app ki global CSS hai.
