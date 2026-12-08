@@ -28,7 +28,7 @@ export default function DesignEngineHeader({
     return (
         <header className="flex h-16 shrink-0 items-center justify-between border-b border-gray-800 px-6">
             <div className="flex min-w-0 items-center gap-3">
-                <h1 className="shrink-0 text-lg font-semibold">Design Engine</h1>
+                <h1 className="shrink-0 text-lg font-semibold">oneIDE</h1>
                 <label className="sr-only" htmlFor="active-canvas-select">
                     Current canvas
                 </label>
