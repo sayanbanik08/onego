@@ -4,7 +4,7 @@ import type {
     SetStateAction,
     PointerEvent as ReactPointerEvent,
 } from "react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { TimelineElement } from "../../types/timeline";
 import TimelineProperties from "../properties/timeline/TimelineProperties";
 import type { CardElement } from "../../types/card";
@@ -107,6 +107,7 @@ export default function PropertiesPanel({
     updateBackgroundSettings = () => {},
 }: PropertiesPanelProps) {
     const panelRef = useRef<HTMLElement | null>(null);
+    const [isPropertiesScrolled, setIsPropertiesScrolled] = useState(false);
 
     // ── Float / Dock helpers ──────────────────────────────────────────────────
 
@@ -314,17 +315,17 @@ export default function PropertiesPanel({
             <button
                 type="button"
                 onClick={() => setIsMenuOpen((prev) => !prev)}
-                className="absolute right-0 flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition hover:bg-gray-800 hover:text-white"
+                className="absolute right-0 flex h-8 w-8 items-center justify-center text-gray-400 transition hover:bg-white hover:text-black"
             >
                 <MoreVertical size={18} />
             </button>
 
             {isMenuOpen && (
-                <div className="absolute right-0 top-10 z-50 w-32 rounded-lg border border-gray-700 bg-gray-900 p-1 shadow-lg">
+                <div className="absolute right-0 top-10 z-50 w-32 border border-neutral-600 bg-neutral-800 p-1 shadow-lg">
                     <button
                         type="button"
                         onClick={() => { setIsPropertiesMinimised(true); setIsMenuOpen(false); }}
-                        className="w-full rounded-md px-3 py-2 text-left text-sm text-gray-300 transition hover:bg-gray-800 hover:text-white"
+                        className="w-full px-3 py-2 text-left text-sm text-gray-300 transition hover:bg-white hover:text-black"
                     >
                         Minimise
                     </button>
@@ -333,7 +334,7 @@ export default function PropertiesPanel({
                         <button
                             type="button"
                             onClick={handleFloat}
-                            className="w-full rounded-md px-3 py-2 text-left text-sm text-gray-300 transition hover:bg-gray-800 hover:text-white"
+                            className="w-full px-3 py-2 text-left text-sm text-gray-300 transition hover:bg-white hover:text-black"
                         >
                             Float
                         </button>
@@ -341,7 +342,7 @@ export default function PropertiesPanel({
                         <button
                             type="button"
                             onClick={() => { setIsPropertiesFloating(false); setIsMenuOpen(false); }}
-                            className="w-full rounded-md px-3 py-2 text-left text-sm text-gray-300 transition hover:bg-gray-800 hover:text-white"
+                            className="w-full px-3 py-2 text-left text-sm text-gray-300 transition hover:bg-white hover:text-black"
                         >
                             Dock
                         </button>
@@ -359,15 +360,21 @@ export default function PropertiesPanel({
             {!isPropertiesMinimised && !isPropertiesFloating && (
                 <aside
                     ref={panelRef}
-                    className="relative flex h-full w-72 shrink-0 flex-col border-l border-gray-800 p-5"
+                    className="relative flex h-full w-72 shrink-0 flex-col border-l border-neutral-600/60 bg-transparent p-5"
                 >
-                    <div className="relative flex shrink-0 items-center justify-center">
+                    <div
+                        className={`absolute inset-x-0 top-0 z-20 flex items-center justify-center px-5 py-3 transition-colors duration-200 ${
+                            isPropertiesScrolled
+                                ? "border-b border-white/20 bg-white/15 shadow-lg shadow-black/10 backdrop-blur-lg"
+                                : "bg-transparent"
+                        }`}
+                    >
                         {panelMenu(true)}
                     </div>
 
                     <div
-                        className="min-h-0 flex-1 overflow-y-auto pr-1"
-                        style={{ scrollbarWidth: "thin", scrollbarColor: "white transparent" }}
+                        className="absolute inset-0 overflow-y-auto px-5 pb-5 pt-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        onScroll={(event) => setIsPropertiesScrolled(event.currentTarget.scrollTop > 0)}
                     >
                         {propertiesContent}
                     </div>
@@ -377,12 +384,16 @@ export default function PropertiesPanel({
             {/* Floating Properties Panel */}
             {!isPropertiesMinimised && isPropertiesFloating && (
                 <aside
-                    className="fixed z-50 flex h-[500px] w-72 flex-col rounded-xl border border-gray-700 bg-black p-5 shadow-2xl"
+                    className="fixed z-50 flex h-[500px] w-72 flex-col rounded-xl border border-neutral-600/60 bg-neutral-800/50 p-5 shadow-2xl backdrop-blur-xl"
                     style={{ left: floatingPosition.x, top: floatingPosition.y }}
                 >
                     <div
                         onPointerDown={handlePointerDown}
-                        className="relative mb-4 flex shrink-0 cursor-move touch-none items-center justify-center select-none"
+                        className={`relative z-20 -mx-5 -mt-5 mb-4 flex shrink-0 cursor-move touch-none items-center justify-center select-none px-5 py-3 transition-colors duration-200 ${
+                            isPropertiesScrolled
+                                ? "border-b border-white/20 bg-white/15 shadow-lg shadow-black/10 backdrop-blur-lg"
+                                : "bg-transparent"
+                        }`}
                     >
                         {panelMenu(false)}
                     </div>
@@ -390,6 +401,7 @@ export default function PropertiesPanel({
                     <div
                         className="min-h-0 flex-1 overflow-y-auto pr-1"
                         style={{ scrollbarWidth: "thin", scrollbarColor: "white transparent" }}
+                        onScroll={(event) => setIsPropertiesScrolled(event.currentTarget.scrollTop > 0)}
                     >
                         {propertiesContent}
                     </div>

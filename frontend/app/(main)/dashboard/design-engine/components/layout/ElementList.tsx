@@ -58,7 +58,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddNavigation}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm transition hover:border-gray-500 hover:bg-gray-900"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm transition hover:border-neutral-500 hover:bg-neutral-900"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800 font-semibold">
                     <PanelTop size={17} />
@@ -73,10 +73,10 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onToggleDraw}
-                className={`flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-sm transition ${
+                className={`flex w-full items-center gap-3 border px-4 py-3 text-left text-sm transition ${
                     isDrawMode
-                        ? "border-blue-500 bg-blue-950/40 text-blue-200 shadow-sm"
-                        : "border-gray-800 text-gray-300 hover:border-gray-500 hover:bg-gray-900"
+                        ? "border-neutral-800 bg-blue-950/40 text-blue-200 shadow-sm"
+                        : "border-neutral-800 text-gray-300 hover:border-neutral-500 hover:bg-neutral-900"
                 }`}
             >
                 <span
@@ -98,10 +98,10 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onToggleEraser}
-                className={`flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-sm transition ${
+                className={`flex w-full items-center gap-3 border px-4 py-3 text-left text-sm transition ${
                     isEraserMode
-                        ? "border-rose-500 bg-rose-950/40 text-rose-200 shadow-sm"
-                        : "border-gray-800 text-gray-300 hover:border-gray-500 hover:bg-gray-900"
+                        ? "border-neutral-800 bg-rose-950/40 text-rose-200 shadow-sm"
+                        : "border-neutral-800 text-gray-300 hover:border-neutral-500 hover:bg-neutral-900"
                 }`}
             >
                 <span
@@ -123,7 +123,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddText}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm transition hover:border-gray-500 hover:bg-gray-900"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm transition hover:border-neutral-500 hover:bg-neutral-900"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800 font-semibold">
                     T
@@ -135,7 +135,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddImage}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-gray-500 hover:bg-gray-900 active:scale-[0.99]"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-neutral-500 hover:bg-neutral-900 active:scale-[0.99]"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800 text-emerald-400">
                     🖼
@@ -150,7 +150,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddButton}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-gray-500 hover:bg-gray-900 active:scale-[0.99]"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-neutral-500 hover:bg-neutral-900 active:scale-[0.99]"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800 text-blue-400">
                     🔗
@@ -165,7 +165,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddIcon}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-gray-500 hover:bg-gray-900 active:scale-[0.99]"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-neutral-500 hover:bg-neutral-900 active:scale-[0.99]"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800 text-yellow-400">
                     ★
@@ -180,10 +180,10 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onSelectBackground}
-                className={`flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-sm transition ${
+                className={`flex w-full items-center gap-3 border px-4 py-3 text-left text-sm transition ${
                     isBackgroundMode
-                        ? "border-purple-500 bg-purple-950/40 text-purple-200 shadow-sm"
-                        : "border-gray-800 text-gray-300 hover:border-gray-500 hover:bg-gray-900"
+                        ? "border-neutral-800 bg-purple-950/40 text-purple-200 shadow-sm"
+                        : "border-neutral-800 text-gray-300 hover:border-neutral-500 hover:bg-neutral-900"
                 }`}
             >
                 <span
@@ -209,7 +209,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddGrid}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-gray-500 hover:bg-gray-900 active:scale-[0.99]"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-neutral-500 hover:bg-neutral-900 active:scale-[0.99]"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800 text-teal-400">
                     <Grid3X3 size={17} />
@@ -224,7 +224,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddCard}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-gray-500 hover:bg-gray-900 active:scale-[0.99]"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-neutral-500 hover:bg-neutral-900 active:scale-[0.99]"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800 text-blue-400">
                     <CreditCard size={17} />
@@ -239,7 +239,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddProgress}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-gray-500 hover:bg-gray-900 active:scale-[0.99]"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-neutral-500 hover:bg-neutral-900 active:scale-[0.99]"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800 text-yellow-400">
                     <Gauge size={17} />
@@ -254,7 +254,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddClock}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-gray-500 hover:bg-gray-900 active:scale-[0.99]"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-neutral-500 hover:bg-neutral-900 active:scale-[0.99]"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800 text-blue-400">
                     <Clock size={17} />
@@ -269,7 +269,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddTimeline}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-gray-500 hover:bg-gray-900 active:scale-[0.99]"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-neutral-500 hover:bg-neutral-900 active:scale-[0.99]"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800 text-blue-400">
                     <GitBranch size={17} />
@@ -284,7 +284,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddTable}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-gray-500 hover:bg-gray-900 active:scale-[0.99]"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm text-gray-300 transition hover:border-neutral-500 hover:bg-neutral-900 active:scale-[0.99]"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800 text-blue-400">
                     <Table size={17} />
@@ -299,7 +299,7 @@ export default function ElementList({
             <button
                 type="button"
                 onClick={onAddForm}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-4 py-3 text-left text-sm transition hover:border-gray-500 hover:bg-gray-900"
+                className="flex w-full items-center gap-3 border border-neutral-800 px-4 py-3 text-left text-sm transition hover:border-neutral-500 hover:bg-neutral-900"
             >
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-800">
                     <ClipboardPenLine size={17} />

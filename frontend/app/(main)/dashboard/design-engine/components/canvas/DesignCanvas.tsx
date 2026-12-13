@@ -541,7 +541,7 @@ export default function DesignCanvas({
     };
 
     return (
-        <section className="min-h-0 flex-1 overflow-y-auto">
+        <section className="min-h-0 flex-1 basis-0 overflow-y-auto">
             <CanvasBackground
                 backgroundSettings={backgroundSettings}
                 isDrawMode={isDrawMode}

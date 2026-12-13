@@ -7,6 +7,7 @@ export type NavigationLink = {
     label: string;
     href: string;
     canvasId?: string;
+    iconUrl?: string;
 };
 
 export type NavigationElement = {

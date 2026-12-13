@@ -1,4 +1,5 @@
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Upload } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import type { NavigationElement } from "../../../types/navigation";
 import type { CanvasDocument } from "../../../types/workspace";
@@ -20,6 +21,10 @@ export default function NavigationProperties({
     onCreateCanvas,
 }: NavigationPropertiesProps) {
     const [newCanvasName, setNewCanvasName] = useState("");
+    const [uploadError, setUploadError] = useState<{
+        linkId: string;
+        message: string;
+    } | null>(null);
 
     const updateLink = (
         linkId: string,
@@ -29,6 +34,28 @@ export default function NavigationProperties({
             link.id === linkId ? { ...link, ...updates } : link
         );
         updateElement(element.id, { links });
+    };
+
+    const uploadLinkIcon = (linkId: string, file: File) => {
+        if (!file.type.startsWith("image/")) {
+            setUploadError({ linkId, message: "Choose an image file." });
+            return;
+        }
+
+        setUploadError(null);
+        const reader = new FileReader();
+        reader.onload = () => {
+            if (typeof reader.result !== "string") {
+                setUploadError({ linkId, message: "Could not read this image." });
+                return;
+            }
+
+            updateLink(linkId, { iconUrl: reader.result });
+        };
+        reader.onerror = () => {
+            setUploadError({ linkId, message: "Could not read this image." });
+        };
+        reader.readAsDataURL(file);
     };
 
     const updateNavigation = (updates: Partial<NavigationElement>) => {
@@ -46,33 +73,57 @@ export default function NavigationProperties({
     return (
         <div className="space-y-5 py-4">
             <section className="space-y-3">
-                <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-medium text-gray-200">Links</h3>
-                    <button
-                        type="button"
-                        onClick={() => updateElement(element.id, {
-                            links: [...element.links, {
-                                id: crypto.randomUUID(),
-                                label: "New link",
-                                href: "#",
-                            }],
-                        })}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition hover:bg-gray-800 hover:text-white"
-                        title="Add link"
-                    >
-                        <Plus size={16} />
-                    </button>
-                </div>
+                <h3 className="text-sm font-medium text-gray-200">Links</h3>
                 {element.links.map((link, index) => (
-                    <div key={link.id} className="space-y-3 rounded-md border border-gray-800 p-3">
+                    <div key={link.id} className="space-y-3 border border-neutral-500 p-3">
                         <div className="flex items-end gap-2">
-                            <div className="shrink-0 space-y-1.5">
+                            <div className="shrink-0">
                                 <span className="block text-xs text-gray-400">Icon</span>
-                                <div
-                                    aria-label={`Icon placeholder for ${link.label}`}
-                                    title="Place an Icon element here on the canvas"
-                                    className="h-9 w-9 rounded-md border border-dashed border-gray-600"
-                                />
+                                <div className="mt-0 flex items-center gap-1">
+                                    <label
+                                        title={`Upload icon for ${link.label}`}
+                                        className="flex h-[38px] w-9 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-dashed border-neutral-400 text-gray-400 transition hover:border-white hover:text-white"
+                                    >
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            aria-label={`Upload icon for ${link.label}`}
+                                            className="sr-only"
+                                            onChange={(event) => {
+                                                const file = event.target.files?.[0];
+                                                if (file) uploadLinkIcon(link.id, file);
+                                                event.target.value = "";
+                                            }}
+                                        />
+                                        {link.iconUrl ? (
+                                            <Image
+                                                src={link.iconUrl}
+                                                alt=""
+                                                width={36}
+                                                height={36}
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            <Upload size={15} />
+                                        )}
+                                    </label>
+                                    {link.iconUrl && (
+                                        <button
+                                            type="button"
+                                            onClick={() => updateLink(link.id, { iconUrl: undefined })}
+                                            className="flex h-7 w-7 items-center justify-center rounded-md text-gray-500 transition hover:bg-rose-950 hover:text-rose-300"
+                                            aria-label={`Remove icon for ${link.label}`}
+                                            title="Remove icon"
+                                        >
+                                            <Trash2 size={13} />
+                                        </button>
+                                    )}
+                                </div>
+                                {uploadError?.linkId === link.id && (
+                                    <p className="max-w-28 text-[10px] text-rose-400" role="alert">
+                                        {uploadError.message}
+                                    </p>
+                                )}
                             </div>
                             <label className="min-w-0 flex-1 space-y-1.5 text-xs text-gray-400">
                                 Name
@@ -80,7 +131,7 @@ export default function NavigationProperties({
                                     aria-label={`Link ${index + 1} name`}
                                     value={link.label}
                                     onChange={(event) => updateLink(link.id, { label: event.target.value })}
-                                    className="w-full rounded-md border border-gray-700 bg-gray-900 px-2.5 py-2 text-sm text-white outline-none focus:border-teal-500"
+                                    className="w-full rounded-md border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-sm text-white outline-none focus:border-neutral-300"
                                 />
                             </label>
                             <button
@@ -102,7 +153,7 @@ export default function NavigationProperties({
                                 onChange={(event) => updateLink(link.id, {
                                     canvasId: event.target.value || undefined,
                                 })}
-                                className="w-full rounded-md border border-gray-700 bg-gray-900 px-2.5 py-2 text-xs text-white outline-none focus:border-teal-500"
+                                className="w-full rounded-md border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-xs text-white outline-none focus:border-neutral-300"
                             >
                                 <option value="">External URL</option>
                                 {canvases.map((canvas) => (
@@ -120,7 +171,7 @@ export default function NavigationProperties({
                                         canvasId: undefined,
                                     })}
                                     placeholder="#section or https://example.com"
-                                    className="w-full rounded-md border border-gray-700 bg-gray-900 px-2.5 py-2 text-xs text-gray-300 outline-none focus:border-teal-500"
+                                    className="w-full rounded-md border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-xs text-gray-300 outline-none focus:border-neutral-300"
                                 />
                             )}
                         </label>
@@ -128,48 +179,52 @@ export default function NavigationProperties({
                 ))}
             </section>
 
-            <section className="space-y-3 border-t border-gray-800 pt-4">
+            <section className="space-y-3">
                 <h3 className="text-sm font-medium text-gray-200">Create a canvas</h3>
-                <label className="block space-y-1.5 text-xs text-gray-400">
-                    Canvas name
-                    <input
-                        value={newCanvasName}
-                        onChange={(event) => setNewCanvasName(event.target.value)}
-                        placeholder={`Canvas ${canvases.length + 1}`}
-                        className="w-full rounded-md border border-gray-700 bg-gray-900 px-2.5 py-2 text-sm text-white outline-none focus:border-teal-500"
-                    />
-                </label>
-                <button
-                    type="button"
-                    disabled={!newCanvasName.trim()}
-                    onClick={() => {
-                        onCreateCanvas(newCanvasName.trim());
-                        setNewCanvasName("");
-                    }}
-                    className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-700 px-3 py-2 text-sm text-gray-200 transition hover:border-gray-500 hover:bg-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                    <Plus size={16} />
-                    Create and link canvas
-                </button>
-            </section>
-
-            <section className="space-y-3 border-t border-gray-800 pt-4">
-                <h3 className="text-sm font-medium text-gray-200">Colors</h3>
-                {([
-                    ["Background", "backgroundColor"],
-                    ["Link text", "textColor"],
-                    ["Accent", "accentColor"],
-                ] as const).map(([label, key]) => (
-                    <label key={key} className="flex items-center justify-between text-sm text-gray-400">
-                        {label}
+                <div className="space-y-3 border border-neutral-500 p-3">
+                    <label className="block space-y-1.5 text-xs text-gray-400">
+                        Canvas name
                         <input
-                            type="color"
-                            value={element[key]}
-                            onChange={(event) => updateElement(element.id, { [key]: event.target.value })}
-                            className="h-8 w-10 cursor-pointer rounded border border-gray-700 bg-transparent p-0.5"
+                            value={newCanvasName}
+                            onChange={(event) => setNewCanvasName(event.target.value)}
+                            placeholder={`Canvas ${canvases.length + 1}`}
+                            className="w-full rounded-md border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-sm text-white outline-none focus:border-neutral-300"
                         />
                     </label>
-                ))}
+                    <button
+                        type="button"
+                        disabled={!newCanvasName.trim()}
+                        onClick={() => {
+                            onCreateCanvas(newCanvasName.trim());
+                            setNewCanvasName("");
+                        }}
+                        className="flex w-full items-center justify-center gap-2 rounded-md border border-neutral-500 px-3 py-2 text-sm text-gray-200 transition hover:border-neutral-300 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        <Plus size={16} />
+                        Create and link canvas
+                    </button>
+                </div>
+            </section>
+
+            <section className="space-y-3">
+                <h3 className="text-sm font-medium text-gray-200">Colors</h3>
+                <div className="space-y-3 border border-neutral-500 p-3">
+                    {([
+                        ["Background", "backgroundColor"],
+                        ["Link text", "textColor"],
+                        ["Accent", "accentColor"],
+                    ] as const).map(([label, key]) => (
+                        <label key={key} className="flex items-center justify-between text-sm text-gray-400">
+                            {label}
+                            <input
+                                type="color"
+                                value={element[key]}
+                                onChange={(event) => updateElement(element.id, { [key]: event.target.value })}
+                                className="h-8 w-10 cursor-pointer rounded border border-neutral-500 bg-transparent p-0.5"
+                            />
+                        </label>
+                    ))}
+                </div>
             </section>
 
             <ImageDimensionsSection
@@ -177,14 +232,17 @@ export default function NavigationProperties({
                 updateElement={updateNavigation}
                 defaultWidth={520}
                 defaultHeight={78}
+                appearance="neutral"
             />
             <ImageTransformSection
                 element={element}
                 updateElement={updateNavigation}
+                appearance="neutral"
             />
             <ImageShadowSection
                 element={element}
                 updateElement={updateNavigation}
+                appearance="neutral"
             />
         </div>
     );

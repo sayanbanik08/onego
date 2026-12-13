@@ -96,8 +96,6 @@ export default function DesignEnginePage() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isElementsMinimised, setIsElementsMinimised] = useState(false);
     const [isElementsFloating, setIsElementsFloating] = useState(false);
-    const [isLayersMinimised, setIsLayersMinimised] = useState(false);
-
     const [floatingPosition, setFloatingPosition] = useState({
         x: 20,
         y: 80,
@@ -131,6 +129,14 @@ export default function DesignEnginePage() {
         useState<EraserSettings>(DEFAULT_ERASER_SETTINGS);
 
     const [isBackgroundMode, setIsBackgroundMode] = useState(false);
+
+    useEffect(() => {
+        document.documentElement.classList.add("design-engine-scrollbar-hidden");
+
+        return () => {
+            document.documentElement.classList.remove("design-engine-scrollbar-hidden");
+        };
+    }, []);
 
     useEffect(() => {
         const timeoutId = window.setTimeout(() => {
@@ -597,16 +603,47 @@ export default function DesignEnginePage() {
         updates: Partial<CanvasElement>
     ) => {
         if (workspace?.sharedNavigation?.id === id) {
-            setWorkspace((current) => current?.sharedNavigation
-                ? {
-                    ...current,
-                    sharedNavigation: {
-                        ...current.sharedNavigation,
-                        ...updates,
-                    } as NavigationElement,
+            setWorkspace((current) => {
+                if (!current?.sharedNavigation) return current;
+
+                const nextNavigation = {
+                    ...current.sharedNavigation,
+                    ...updates,
+                } as NavigationElement;
+                const renamedCanvasNames = new Map<string, string>();
+
+                if ("links" in updates && Array.isArray(updates.links)) {
+                    for (const nextLink of updates.links) {
+                        const previousLink = current.sharedNavigation.links.find(
+                            (link) => link.id === nextLink.id
+                        );
+                        if (
+                            previousLink &&
+                            previousLink.label !== nextLink.label &&
+                            nextLink.canvasId &&
+                            nextLink.label.trim()
+                        ) {
+                            renamedCanvasNames.set(
+                                nextLink.canvasId,
+                                nextLink.label
+                            );
+                        }
+                    }
                 }
-                : current
-            );
+
+                return {
+                    ...current,
+                    canvases: renamedCanvasNames.size
+                        ? current.canvases.map((canvas) => {
+                              const name = renamedCanvasNames.get(canvas.id);
+                              return name === undefined
+                                  ? canvas
+                                  : { ...canvas, name };
+                          })
+                        : current.canvases,
+                    sharedNavigation: nextNavigation,
+                };
+            });
             return;
         }
 
@@ -713,14 +750,14 @@ export default function DesignEnginePage() {
 
     if (!hasLoadedWorkspace || !workspace || !activeCanvas) {
         return (
-            <main className="flex h-screen items-center justify-center bg-black text-sm text-gray-400">
+            <main className="flex h-[calc(100vh-3.25rem)] items-center justify-center bg-black text-sm text-gray-400">
                 Loading Design Engine...
             </main>
         );
     }
 
     return (
-        <main className="relative h-screen overflow-hidden bg-black text-white">
+        <main className="relative h-[calc(100vh-3.25rem)] overflow-hidden bg-black text-white">
             {/* Header */}
             <DesignEngineHeader
                 canvasName={activeCanvas.name}
@@ -733,7 +770,7 @@ export default function DesignEnginePage() {
             />
 
             {/* Editor Area */}
-            <div className="flex h-[calc(100vh-4rem)] min-h-0">
+            <div className="flex h-[calc(100%-3.5rem)] min-h-0">
                 {/* Left Panel */}
                 <ElementsPanel
                     isMenuOpen={isMenuOpen}
@@ -792,8 +829,6 @@ export default function DesignEnginePage() {
                         selectedElementId={selectedElementId}
                         setSelectedElementId={handleSelectElementId}
                         reorderElements={reorderElements}
-                        isMinimised={isLayersMinimised}
-                        setIsMinimised={setIsLayersMinimised}
                     />
                 </div>
 

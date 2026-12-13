@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
 
 type LayerElement = {
@@ -11,8 +12,6 @@ type LayersPanelProps = {
     selectedElementId: string | null;
     setSelectedElementId: (id: string | null) => void;
     reorderElements: (sourceId: string, targetId: string) => void;
-    isMinimised: boolean;
-    setIsMinimised: (value: boolean) => void;
 };
 
 export default function LayersPanel({
@@ -20,9 +19,9 @@ export default function LayersPanel({
     selectedElementId,
     setSelectedElementId,
     reorderElements,
-    isMinimised,
-    setIsMinimised,
 }: LayersPanelProps) {
+    const [isMinimised, setIsMinimised] = useState(false);
+
     const handleDragStart = (
         event: React.DragEvent<HTMLDivElement>,
         id: string
@@ -55,30 +54,23 @@ export default function LayersPanel({
 
     return (
         <section
-            className={`shrink-0 border-t border-neutral-800 bg-neutral-950 ${isMinimised ? "h-10" : "h-56"
-                }`}
+            className={`relative z-20 shrink-0 overflow-hidden border-t border-neutral-800 bg-neutral-950 ${
+                isMinimised ? "h-10" : "h-48"
+            }`}
         >
             {/* Layers Header */}
             <div className="flex h-10 items-center justify-between border-b border-neutral-800 px-3">
                 <span className="text-sm font-medium text-white">
                     Layers
                 </span>
-
                 <button
                     type="button"
-                    onClick={() => setIsMinimised(!isMinimised)}
+                    onClick={() => setIsMinimised((minimised) => !minimised)}
                     className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
-                    title={
-                        isMinimised
-                            ? "Expand Layers"
-                            : "Minimise Layers"
-                    }
+                    title={isMinimised ? "Expand Layers" : "Minimise Layers"}
+                    aria-label={isMinimised ? "Expand Layers" : "Minimise Layers"}
                 >
-                    {isMinimised ? (
-                        <ChevronUp size={16} />
-                    ) : (
-                        <ChevronDown size={16} />
-                    )}
+                    {isMinimised ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </button>
             </div>
 

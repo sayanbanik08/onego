@@ -26,7 +26,7 @@ export default function DesignEngineHeader({
     const canDeleteCanvas = canvases.length > 1;
 
     return (
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-gray-800 px-6">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-neutral-800 px-6">
             <div className="flex min-w-0 items-center gap-3">
                 <h1 className="shrink-0 text-lg font-semibold">oneIDE</h1>
                 <label className="sr-only" htmlFor="active-canvas-select">
@@ -36,7 +36,7 @@ export default function DesignEngineHeader({
                     id="active-canvas-select"
                     value={activeCanvasId}
                     onChange={(event) => onSelectCanvas(event.target.value)}
-                    className="min-w-0 max-w-56 rounded-md border border-gray-700 bg-gray-900 px-2.5 py-1.5 text-sm text-gray-200 outline-none focus:border-blue-500"
+                    className="min-w-0 max-w-56 border border-neutral-800 bg-neutral-800 px-2.5 py-1.5 text-sm text-gray-200 outline-none transition-colors hover:border-white focus:border-blue-500"
                 >
                     {canvases.map((canvas) => (
                         <option key={canvas.id} value={canvas.id}>
@@ -62,14 +62,14 @@ export default function DesignEngineHeader({
                         Local save failed
                     </span>
                 ) : (
-                    <span className="text-xs text-gray-500" role="status">
+                    <span className="text-xs text-white" role="status">
                         Saved locally
                     </span>
                 )}
                 <button
                     type="button"
                     onClick={onSave}
-                    className="rounded-lg border border-gray-700 px-4 py-2 text-sm transition hover:border-white"
+                    className="border border-neutral-800 bg-neutral-800 px-4 py-2 text-sm text-white transition-colors hover:border-white"
                 >
                     Save
                 </button>

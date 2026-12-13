@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import Image from "next/image";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { NavigationElement } from "../../../../types/navigation";
 import type { CanvasElement } from "../../../../types/elements";
@@ -105,11 +106,21 @@ export function CanvasNavigationElement({
                             className={`${styles.link} ${index === 0 ? styles.active : ""}`}
                             style={index === 0 ? { color: element.accentColor } : undefined}
                         >
-                            <span
-                                className={styles.iconPlaceholder}
-                                title="Icon placeholder"
-                                aria-label="Icon placeholder"
-                            />
+                            {link.iconUrl ? (
+                                <Image
+                                    src={link.iconUrl}
+                                    alt=""
+                                    draggable={false}
+                                    width={22}
+                                    height={22}
+                                    className={styles.iconImage}
+                                />
+                            ) : (
+                                <span
+                                    className={styles.iconPlaceholder}
+                                    aria-hidden="true"
+                                />
+                            )}
                             <span className={styles.label}>{link.label}</span>
                         </a>
                     );
