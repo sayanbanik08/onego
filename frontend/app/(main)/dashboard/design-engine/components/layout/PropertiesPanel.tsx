@@ -108,15 +108,38 @@ export default function PropertiesPanel({
 }: PropertiesPanelProps) {
     const panelRef = useRef<HTMLElement | null>(null);
     const [isPropertiesScrolled, setIsPropertiesScrolled] = useState(false);
+    const [isDocking, setIsDocking] = useState(false);
+    const dockPositionRef = useRef({ left: 0, top: 0, width: 288, height: 500 });
 
     // ── Float / Dock helpers ──────────────────────────────────────────────────
 
     const handleFloat = () => {
         if (!panelRef.current) return;
         const rect = panelRef.current.getBoundingClientRect();
+        dockPositionRef.current = {
+            left: rect.left,
+            top: rect.top,
+            width: rect.width,
+            height: rect.height,
+        };
+        setIsDocking(false);
         setFloatingPosition({ x: rect.left, y: rect.top });
         setIsPropertiesFloating(true);
         setIsMenuOpen(false);
+    };
+
+    const handleDock = () => {
+        setIsDocking(true);
+        setFloatingPosition({
+            x: dockPositionRef.current.left,
+            y: dockPositionRef.current.top,
+        });
+        setIsMenuOpen(false);
+
+        window.setTimeout(() => {
+            setIsPropertiesFloating(false);
+            setIsDocking(false);
+        }, 500);
     };
 
     const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -310,12 +333,16 @@ export default function PropertiesPanel({
 
     const panelMenu = (isDocked: boolean) => (
         <>
-            <h2 className="text-sm font-semibold text-gray-300">Properties</h2>
+            <h2 className={`text-sm font-semibold ${isDocked ? "text-gray-300" : "text-black"}`}>
+                Properties
+            </h2>
 
             <button
                 type="button"
                 onClick={() => setIsMenuOpen((prev) => !prev)}
-                className="absolute right-0 flex h-8 w-8 items-center justify-center text-gray-400 transition hover:bg-white hover:text-black"
+                className={`absolute right-0 flex h-8 w-8 items-center justify-center transition hover:bg-white hover:text-black ${
+                    isDocked ? "text-gray-400" : "text-white"
+                }`}
             >
                 <MoreVertical size={18} />
             </button>
@@ -341,7 +368,7 @@ export default function PropertiesPanel({
                     ) : (
                         <button
                             type="button"
-                            onClick={() => { setIsPropertiesFloating(false); setIsMenuOpen(false); }}
+                            onClick={handleDock}
                             className="w-full px-3 py-2 text-left text-sm text-gray-300 transition hover:bg-white hover:text-black"
                         >
                             Dock
@@ -382,10 +409,20 @@ export default function PropertiesPanel({
             )}
 
             {/* Floating Properties Panel */}
-            {!isPropertiesMinimised && isPropertiesFloating && (
+            {!isPropertiesMinimised && (isPropertiesFloating || isDocking) && (
                 <aside
-                    className="fixed z-50 flex h-[500px] w-72 flex-col rounded-xl border border-neutral-600/60 bg-neutral-800/50 p-5 shadow-2xl backdrop-blur-xl"
-                    style={{ left: floatingPosition.x, top: floatingPosition.y }}
+                    className={`fixed z-50 flex flex-col rounded-3xl bg-neutral-800/50 p-5 shadow-[0_24px_48px_-18px_rgba(0,0,0,0.65),0_8px_20px_-8px_rgba(0,0,0,0.45)] backdrop-blur-xl ${
+                        isDocking
+                            ? "transition-[left,top,width,height,transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            : "elements-panel-float-in"
+                    }`}
+                    style={{
+                        left: floatingPosition.x,
+                        top: floatingPosition.y,
+                        width: isDocking ? dockPositionRef.current.width : 288,
+                        height: isDocking ? dockPositionRef.current.height : 500,
+                        opacity: isDocking ? 0.98 : 1,
+                    }}
                 >
                     <div
                         onPointerDown={handlePointerDown}
@@ -399,8 +436,7 @@ export default function PropertiesPanel({
                     </div>
 
                     <div
-                        className="min-h-0 flex-1 overflow-y-auto pr-1"
-                        style={{ scrollbarWidth: "thin", scrollbarColor: "white transparent" }}
+                        className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                         onScroll={(event) => setIsPropertiesScrolled(event.currentTarget.scrollTop > 0)}
                     >
                         {propertiesContent}

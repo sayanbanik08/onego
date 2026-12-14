@@ -797,6 +797,11 @@ export default function DesignEnginePage() {
                     onAddGrid={addGridElement}
                     onAddProgress={addProgressElement}
                     onAddNavigation={addNavigationElement}
+                    isNavigationActive={
+                        Boolean(workspace?.sharedNavigation) &&
+                        workspace?.sharedNavigation?.id === selectedElementId
+                    }
+                    activeElementType={selectedElement?.type ?? null}
                     onSelectBackground={selectBackgroundMode}
                     isBackgroundMode={isBackgroundMode}
                 />

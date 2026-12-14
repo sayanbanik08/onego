@@ -42,6 +42,8 @@ type ElementsPanelProps = {
     onAddGrid?: () => void;
     onAddProgress?: () => void;
     onAddNavigation?: () => void;
+    isNavigationActive?: boolean;
+    activeElementType?: string | null;
     onSelectBackground?: () => void;
     isBackgroundMode?: boolean;
 };
@@ -71,18 +73,29 @@ export default function ElementsPanel({
     onAddGrid,
     onAddProgress,
     onAddNavigation,
+    isNavigationActive = false,
+    activeElementType = null,
     onSelectBackground,
     isBackgroundMode = false,
 }: ElementsPanelProps) {
     const panelRef = useRef<HTMLElement | null>(null);
     const [isElementsScrolled, setIsElementsScrolled] = useState(false);
+    const [isDocking, setIsDocking] = useState(false);
+    const dockPositionRef = useRef({ left: 0, top: 0, width: 264, height: 500 });
 
     const handleFloat = () => {
         if (!panelRef.current) {
             return;
         }
 
+        setIsDocking(false);
         const rect = panelRef.current.getBoundingClientRect();
+        dockPositionRef.current = {
+            left: rect.left,
+            top: rect.top,
+            width: rect.width,
+            height: rect.height,
+        };
 
         setFloatingPosition({
             x: rect.left,
@@ -91,6 +104,20 @@ export default function ElementsPanel({
 
         setIsElementsFloating(true);
         setIsMenuOpen(false);
+    };
+
+    const handleDock = () => {
+        setIsDocking(true);
+        setFloatingPosition({
+            x: dockPositionRef.current.left,
+            y: dockPositionRef.current.top,
+        });
+        setIsMenuOpen(false);
+
+        window.setTimeout(() => {
+            setIsElementsFloating(false);
+            setIsDocking(false);
+        }, 500);
     };
 
     const handlePointerDown = (
@@ -191,6 +218,9 @@ export default function ElementsPanel({
                                     onAddGrid={onAddGrid}
                                     onAddProgress={onAddProgress}
                                     onAddNavigation={onAddNavigation}
+                                    isNavigationActive={isNavigationActive}
+                                    activeElementType={activeElementType}
+                                    isFloating={false}
                                     onSelectBackground={onSelectBackground}
                                     isBackgroundMode={isBackgroundMode}
                                 />
@@ -201,12 +231,19 @@ export default function ElementsPanel({
             )}
 
             {/* Floating Elements Panel */}
-            {!isElementsMinimised && isElementsFloating && (
+            {!isElementsMinimised && (isElementsFloating || isDocking) && (
                 <aside
-                    className="fixed z-50 flex h-[500px] w-72 flex-col rounded-xl border border-neutral-600/60 bg-neutral-800/50 p-5 shadow-2xl backdrop-blur-xl"
+                    className={`fixed z-50 flex flex-col rounded-3xl bg-neutral-800/50 p-5 shadow-[0_24px_48px_-18px_rgba(0,0,0,0.65),0_8px_20px_-8px_rgba(0,0,0,0.45)] backdrop-blur-xl ${
+                        isDocking
+                            ? "transition-[left,top,width,height,transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            : "elements-panel-float-in"
+                    }`}
                     style={{
                         left: floatingPosition.x,
                         top: floatingPosition.y,
+                        width: isDocking ? dockPositionRef.current.width : 288,
+                        height: isDocking ? dockPositionRef.current.height : 500,
+                        opacity: isDocking ? 0.98 : 1,
                     }}
                 >
                     {/* Drag Area */}
@@ -218,7 +255,7 @@ export default function ElementsPanel({
                                 : "bg-transparent"
                         }`}
                     >
-                        <h2 className="text-sm font-semibold text-gray-300">
+                        <h2 className="text-sm font-semibold text-black">
                             Elements
                         </h2>
 
@@ -228,9 +265,7 @@ export default function ElementsPanel({
                             setIsElementsMinimised={
                                 setIsElementsMinimised
                             }
-                            setIsElementsFloating={() =>
-                                setIsElementsFloating(false)
-                            }
+                            setIsElementsFloating={handleDock}
                             isElementsFloating={isElementsFloating}
                         />
                     </div>
@@ -260,6 +295,9 @@ export default function ElementsPanel({
                                 onAddGrid={onAddGrid}
                                 onAddProgress={onAddProgress}
                                 onAddNavigation={onAddNavigation}
+                                isNavigationActive={isNavigationActive}
+                                activeElementType={activeElementType}
+                                isFloating={true}
                                 onSelectBackground={onSelectBackground}
                                 isBackgroundMode={isBackgroundMode}
                             />

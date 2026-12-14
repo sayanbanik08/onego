@@ -22,7 +22,7 @@ export default function ElementsMenu({
                 type="button"
                 onPointerDown={(event) => event.stopPropagation()}
                 onClick={() => setIsMenuOpen((prev) => !prev)}
-                className="absolute right-0 flex h-8 w-8 items-center justify-center text-gray-400 transition hover:bg-white hover:text-black"
+                className="absolute right-0 flex h-8 w-8 items-center justify-center text-white transition hover:bg-white hover:text-black"
             >
                 <MoreVertical size={18} />
             </button>
