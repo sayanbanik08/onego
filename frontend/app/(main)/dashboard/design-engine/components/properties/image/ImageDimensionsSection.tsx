@@ -8,6 +8,7 @@ type DimensionsElement = {
     widthUnit: ImageDimensionUnit;
     height: number;
     heightUnit: ImageDimensionUnit;
+    iconSize?: number;
 };
 
 type ImageDimensionsSectionProps<TElement extends DimensionsElement> = {
@@ -16,6 +17,7 @@ type ImageDimensionsSectionProps<TElement extends DimensionsElement> = {
     defaultWidth?: number;
     defaultHeight?: number;
     appearance?: "default" | "neutral";
+    isFloating?: boolean;
 };
 
 export default function ImageDimensionsSection<TElement extends DimensionsElement>({
@@ -24,6 +26,7 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
     defaultWidth = 140,
     defaultHeight = 140,
     appearance = "default",
+    isFloating = false,
 }: ImageDimensionsSectionProps<TElement>) {
     const widthUnit: ImageDimensionUnit = element.widthUnit || "px";
     const heightUnit: ImageDimensionUnit = element.heightUnit || "px";
@@ -64,14 +67,14 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
             }
         >
             {isNeutralAppearance && (
-                <span className="text-sm font-medium text-gray-200">
+                <h3 className="text-sm font-medium text-gray-200">
                     Frame Dimensions
-                </span>
+                </h3>
             )}
             <div
                 className={
                     isNeutralAppearance
-                        ? "space-y-3 border border-neutral-500 p-3"
+                        ? `space-y-3 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`
                         : "space-y-3.5"
                 }
             >
@@ -84,7 +87,7 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                 {/* ── Width ─────────────────────────────────────────────────── */}
                 <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-300">Width</span>
+                        <span className={isFloating ? "text-white" : "text-gray-400"}>Width</span>
                         <div className="flex items-center gap-2">
                             {/* Number Input */}
                             <input
@@ -158,9 +161,15 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                 </div>
 
                 {/* ── Height ────────────────────────────────────────────────── */}
-                <div className={`space-y-2 border-t pt-2.5 ${isNeutralAppearance ? "border-neutral-700" : "border-gray-800/80"}`}>
+                <div className={`space-y-2 border-t pt-2.5 ${
+                    isFloating
+                        ? "border-white/60"
+                        : isNeutralAppearance
+                            ? "border-neutral-700"
+                            : "border-gray-800/80"
+                }`}>
                     <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-300">Height</span>
+                        <span className={isFloating ? "text-white" : "text-gray-400"}>Height</span>
                         <div className="flex items-center gap-2">
                             {/* Number Input */}
                             <input
@@ -232,6 +241,34 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                         className={`w-full cursor-pointer ${rangeAccentClass}`}
                     />
                 </div>
+                {isNeutralAppearance && (
+                    <div className={`space-y-2 border-t pt-2.5 ${
+                        isFloating
+                            ? "border-white/60"
+                            : "border-neutral-700"
+                    }`}>
+                        <div className="flex items-center justify-between text-xs">
+                            <span className={isFloating ? "text-white" : "text-gray-400"}>
+                                Icon size
+                            </span>
+                            <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
+                                {element.iconSize ?? 35}%
+                            </span>
+                        </div>
+                        <input
+                            type="range"
+                            min={10}
+                            max={60}
+                            step={1}
+                            value={element.iconSize ?? 35}
+                            onChange={(event) =>
+                                updateElement({ iconSize: Number(event.target.value) } as Partial<TElement>)
+                            }
+                            aria-label="Icon size"
+                            className={`w-full cursor-pointer ${rangeAccentClass}`}
+                        />
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -4,11 +4,11 @@ export default function DemoDashboardHeader() {
     return (
         <div className="pointer-events-none relative flex h-20 items-center px-6">
 
-            {/* Left side + Search */}
+            {/* Demo profile, search, and settings */}
             <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-3">
 
                 {/* Generic Demo Profile */}
-                <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-gray-300 bg-gray-100 text-2xl">
+                <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-gray-300 bg-gray-100 text-xl">
                     👨🏻‍💻
                 </div>
 
@@ -26,15 +26,11 @@ export default function DemoDashboardHeader() {
 
                 </div>
 
-            </div>
-
-            {/* Right Side */}
-            <div className="ml-auto flex items-center gap-4">
-
                 {/* Demo Settings */}
                 <div className="flex h-10 w-10 items-center justify-center text-gray-800">
                     <Settings size={30} strokeWidth={1.8} />
                 </div>
+
             </div>
 
         </div>

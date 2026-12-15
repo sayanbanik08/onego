@@ -16,12 +16,12 @@ export default function SearchBox({ profilePhoto }: SearchBoxProps) {
                 <Image
                     src={profilePhoto}
                     alt="Profile photo"
-                    width={40}
-                    height={40}
-                    className="h-10 w-10 rounded-full border border-gray-200 object-cover"
+                    width={34}
+                    height={34}
+                    className="h-[34px] w-[34px] rounded-full border border-gray-200 object-cover"
                 />
             ) : (
-                <div className="h-10 w-10 rounded-full border border-gray-200 bg-gray-100" />
+                <div className="h-[34px] w-[34px] rounded-full border border-gray-200 bg-gray-100" />
             )}
 
             {/* Search Box */}

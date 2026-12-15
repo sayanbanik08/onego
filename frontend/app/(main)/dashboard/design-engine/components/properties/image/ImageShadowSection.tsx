@@ -16,6 +16,7 @@ type ImageShadowSectionProps<TElement extends ShadowElement> = {
     element: TElement;
     updateElement: (updates: Partial<TElement>) => void;
     appearance?: "default" | "neutral";
+    isFloating?: boolean;
 };
 
 const SHADOW_PRESETS: { label: string; value: ButtonShadowPreset }[] = [
@@ -34,12 +35,18 @@ export default function ImageShadowSection<TElement extends ShadowElement>({
     element,
     updateElement,
     appearance = "default",
+    isFloating = false,
 }: ImageShadowSectionProps<TElement>) {
     const isCustom = element.shadow === "custom";
     const isNeutralAppearance = appearance === "neutral";
     const rangeAccentClass = isNeutralAppearance
         ? "accent-neutral-500"
         : "accent-blue-500";
+    const detailLabelClass = isFloating
+        ? "text-white"
+        : isNeutralAppearance
+            ? "text-gray-400"
+            : "text-gray-300";
 
     const getValidHexColor = (colorStr?: string, defaultHex = "rgba(0, 0, 0, 0.35)") => {
         if (!colorStr || colorStr === "transparent") return defaultHex;
@@ -59,14 +66,14 @@ export default function ImageShadowSection<TElement extends ShadowElement>({
             }
         >
             {isNeutralAppearance && (
-                <span className="text-sm font-medium text-gray-200">
+                <h3 className="text-sm font-medium text-gray-200">
                     Shadow Effects
-                </span>
+                </h3>
             )}
             <div
                 className={
                     isNeutralAppearance
-                        ? "space-y-3 border border-neutral-500 p-3"
+                        ? `space-y-3 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`
                         : "space-y-3"
                 }
             >
@@ -108,7 +115,7 @@ export default function ImageShadowSection<TElement extends ShadowElement>({
                     <div className="space-y-2.5 pt-2 border-t border-gray-800/80">
                         {/* Shadow Color */}
                         <div className="flex items-center justify-between">
-                            <span className="text-xs text-gray-300">Shadow Color</span>
+                            <span className={`text-xs ${detailLabelClass}`}>Shadow Color</span>
                             <div className="flex items-center gap-2">
                                 <input
                                     type="color"
@@ -118,7 +125,7 @@ export default function ImageShadowSection<TElement extends ShadowElement>({
                                     }
                                     className="h-7 w-9 cursor-pointer rounded border border-gray-700 bg-gray-900"
                                 />
-                                <span className="font-mono text-xs text-gray-400 truncate max-w-[70px]">
+                                <span className={`font-mono text-xs ${isFloating ? "text-white" : "text-gray-400"} truncate max-w-[70px]`}>
                                     {element.shadowColor}
                                 </span>
                             </div>
@@ -127,8 +134,8 @@ export default function ImageShadowSection<TElement extends ShadowElement>({
                         {/* Shadow Blur */}
                         <div className="space-y-1">
                             <div className="flex items-center justify-between text-xs">
-                                <span className="text-gray-300">Blur</span>
-                                <span className="font-mono text-gray-400">
+                                <span className={detailLabelClass}>Blur</span>
+                                <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                                     {element.shadowBlur ?? 12}px
                                 </span>
                             </div>
@@ -151,8 +158,8 @@ export default function ImageShadowSection<TElement extends ShadowElement>({
                         {/* Offset X */}
                         <div className="space-y-1">
                             <div className="flex items-center justify-between text-xs">
-                                <span className="text-gray-300">Offset X</span>
-                                <span className="font-mono text-gray-400">
+                                <span className={detailLabelClass}>Offset X</span>
+                                <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                                     {element.shadowOffsetX ?? 0}px
                                 </span>
                             </div>
@@ -175,8 +182,8 @@ export default function ImageShadowSection<TElement extends ShadowElement>({
                         {/* Offset Y */}
                         <div className="space-y-1">
                             <div className="flex items-center justify-between text-xs">
-                                <span className="text-gray-300">Offset Y</span>
-                                <span className="font-mono text-gray-400">
+                                <span className={detailLabelClass}>Offset Y</span>
+                                <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                                     {element.shadowOffsetY ?? 4}px
                                 </span>
                             </div>
@@ -199,8 +206,8 @@ export default function ImageShadowSection<TElement extends ShadowElement>({
                         {/* Spread */}
                         <div className="space-y-1">
                             <div className="flex items-center justify-between text-xs">
-                                <span className="text-gray-300">Spread</span>
-                                <span className="font-mono text-gray-400">
+                                <span className={detailLabelClass}>Spread</span>
+                                <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                                     {element.shadowSpread ?? 0}px
                                 </span>
                             </div>

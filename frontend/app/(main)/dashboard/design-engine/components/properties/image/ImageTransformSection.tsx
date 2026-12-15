@@ -12,12 +12,14 @@ type ImageTransformSectionProps<TElement extends TransformElement> = {
     element: TElement;
     updateElement: (updates: Partial<TElement>) => void;
     appearance?: "default" | "neutral";
+    isFloating?: boolean;
 };
 
 export default function ImageTransformSection<TElement extends TransformElement>({
     element,
     updateElement,
     appearance = "default",
+    isFloating = false,
 }: ImageTransformSectionProps<TElement>) {
     const isNeutralAppearance = appearance === "neutral";
     const rangeAccentClass = isNeutralAppearance
@@ -33,14 +35,14 @@ export default function ImageTransformSection<TElement extends TransformElement>
             }
         >
             {isNeutralAppearance && (
-                <span className="text-sm font-medium text-gray-200">
+                <h3 className="text-sm font-medium text-gray-200">
                     Transform & Scale
-                </span>
+                </h3>
             )}
             <div
                 className={
                     isNeutralAppearance
-                        ? "space-y-3 border border-neutral-500 p-3"
+                        ? `space-y-3 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`
                         : "space-y-3"
                 }
             >
@@ -53,8 +55,8 @@ export default function ImageTransformSection<TElement extends TransformElement>
                 {/* ── 1. Overall Scale (Size) ─────────────────────────────────── */}
                 <div className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-300">Overall Scale (Size)</span>
-                        <span className="font-mono text-gray-400">
+                        <span className={isFloating ? "text-white" : "text-gray-400"}>Overall Scale (Size)</span>
+                        <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                             {element.size ?? 100}%
                         </span>
                     </div>
@@ -74,8 +76,8 @@ export default function ImageTransformSection<TElement extends TransformElement>
                 {/* ── 2. Rotation ─────────────────────────────────────────────── */}
                 <div className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-300">Rotation</span>
-                        <div className="flex items-center gap-1.5 font-mono text-xs text-gray-400">
+                        <span className={isFloating ? "text-white" : "text-gray-400"}>Rotation</span>
+                        <div className={`flex items-center gap-1.5 font-mono text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
                             <span>{element.rotation ?? 0}°</span>
                             {element.rotation !== 0 && (
                                 <button
@@ -104,8 +106,8 @@ export default function ImageTransformSection<TElement extends TransformElement>
                 {/* ── 3. Opacity ──────────────────────────────────────────────── */}
                 <div className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-300">Opacity</span>
-                        <span className="font-mono text-gray-400">
+                        <span className={isFloating ? "text-white" : "text-gray-400"}>Opacity</span>
+                        <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                             {Math.round((element.opacity ?? 1) * 100)}%
                         </span>
                     </div>

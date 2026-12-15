@@ -15,6 +15,7 @@ type CanvasNavigationElementProps = {
         element: CanvasElement
     ) => void;
     deleteElement: (id: string) => void;
+    activeCanvasId: string | null;
     onNavigateCanvas: (canvasId: string) => void;
 };
 
@@ -24,6 +25,7 @@ export function CanvasNavigationElement({
     isEraserMode,
     handlePointerDown,
     deleteElement,
+    activeCanvasId,
     onNavigateCanvas,
 }: CanvasNavigationElementProps) {
     const scale = (element.size ?? 100) / 100;
@@ -56,8 +58,10 @@ export function CanvasNavigationElement({
                 transformOrigin: "top left",
                 opacity: element.opacity,
                 boxShadow: getElementShadow(element),
-                color: element.textColor,
                 "--menu-background": element.backgroundColor,
+                "--menu-link-color": element.iconNameColor || "#ffffff",
+                "--menu-icon-size": `${element.iconSize ?? 35}cqh`,
+                "--menu-accent": element.accentColor,
                 mask: hasEraserMask ? `url(#eraser-mask-${element.id})` : undefined,
                 WebkitMask: hasEraserMask
                     ? `url(#eraser-mask-${element.id})`
@@ -86,7 +90,9 @@ export function CanvasNavigationElement({
                 </svg>
             )}
             <div className={styles.items}>
-                {element.links.map((link, index) => {
+                {element.links.map((link) => {
+                    const isActive = link.canvasId === activeCanvasId;
+
                     return (
                         <a
                             key={link.id}
@@ -102,9 +108,9 @@ export function CanvasNavigationElement({
                                     onNavigateCanvas(link.canvasId);
                                 }
                             }}
-                            aria-current={index === 0 ? "page" : undefined}
-                            className={`${styles.link} ${index === 0 ? styles.active : ""}`}
-                            style={index === 0 ? { color: element.accentColor } : undefined}
+                            aria-current={isActive ? "page" : undefined}
+                            className={`${styles.link} ${isActive ? styles.active : ""}`}
+                            style={isActive ? { color: element.accentColor } : undefined}
                         >
                             {link.iconUrl ? (
                                 <Image

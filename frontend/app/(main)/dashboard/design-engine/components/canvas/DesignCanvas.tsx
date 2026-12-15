@@ -64,6 +64,7 @@ type DesignCanvasProps = {
     backgroundSettings?: DashboardBackgroundSettings;
     onSelectBackground?: () => void;
     onFillDashboard: (color: string) => void;
+    activeCanvasId: string | null;
     onNavigateCanvas: (canvasId: string) => void;
 };
 
@@ -83,6 +84,7 @@ export default function DesignCanvas({
     backgroundSettings,
     onSelectBackground,
     onFillDashboard,
+    activeCanvasId,
     onNavigateCanvas,
 }: DesignCanvasProps) {
     const designAreaRef = useRef<HTMLDivElement | null>(null);
@@ -779,6 +781,7 @@ export default function DesignCanvas({
                                     isEraserMode={isEraserMode}
                                     handlePointerDown={handlePointerDown}
                                     deleteElement={deleteElement}
+                                    activeCanvasId={activeCanvasId}
                                     onNavigateCanvas={onNavigateCanvas}
                                 />
                             );

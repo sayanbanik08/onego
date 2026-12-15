@@ -909,6 +909,7 @@ export default function DesignEnginePage() {
                         backgroundSettings={backgroundSettings}
                         onSelectBackground={selectBackgroundMode}
                         onFillDashboard={fillDashboard}
+                        activeCanvasId={activeCanvas?.id ?? null}
                         onNavigateCanvas={navigateToCanvas}
                     />
 

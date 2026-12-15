@@ -18,7 +18,8 @@ export type NavigationElement = {
     y: number;
     links: NavigationLink[];
     backgroundColor: string;
-    textColor: string;
+    iconNameColor?: string;
+    iconSize?: number;
     accentColor: string;
     width: number;
     widthUnit: ImageDimensionUnit;

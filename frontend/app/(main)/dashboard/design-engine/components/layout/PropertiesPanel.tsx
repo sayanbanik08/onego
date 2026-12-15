@@ -262,6 +262,7 @@ export default function PropertiesPanel({
                 <NavigationProperties
                     element={selectedElement as NavigationElement}
                     canvases={canvases}
+                    isFloating={isPropertiesFloating}
                     onCreateCanvas={onCreateCanvas}
                     updateElement={updateElement as (id: string, updates: Partial<NavigationElement>) => void}
                 />
@@ -340,9 +341,7 @@ export default function PropertiesPanel({
             <button
                 type="button"
                 onClick={() => setIsMenuOpen((prev) => !prev)}
-                className={`absolute right-0 flex h-8 w-8 items-center justify-center transition hover:bg-white hover:text-black ${
-                    isDocked ? "text-gray-400" : "text-white"
-                }`}
+                className="absolute right-0 flex h-8 w-8 items-center justify-center text-white transition hover:bg-white hover:text-black"
             >
                 <MoreVertical size={18} />
             </button>
@@ -400,7 +399,9 @@ export default function PropertiesPanel({
                     </div>
 
                     <div
-                        className="absolute inset-0 overflow-y-auto px-5 pb-5 pt-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        className={`absolute inset-0 overflow-y-auto px-5 pb-5 ${
+                            selectedElement?.type === "navigation" ? "pt-12" : "pt-14"
+                        } [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
                         onScroll={(event) => setIsPropertiesScrolled(event.currentTarget.scrollTop > 0)}
                     >
                         {propertiesContent}
@@ -426,7 +427,9 @@ export default function PropertiesPanel({
                 >
                     <div
                         onPointerDown={handlePointerDown}
-                        className={`relative z-20 -mx-5 -mt-5 mb-4 flex shrink-0 cursor-move touch-none items-center justify-center select-none px-5 py-3 transition-colors duration-200 ${
+                        className={`relative z-20 -mx-5 -mt-5 ${
+                            selectedElement?.type === "navigation" ? "mb-2" : "mb-4"
+                        } flex shrink-0 cursor-move touch-none items-center justify-center select-none px-5 py-3 transition-colors duration-200 ${
                             isPropertiesScrolled
                                 ? "border-b border-white/20 bg-white/15 shadow-lg shadow-black/10 backdrop-blur-lg"
                                 : "bg-transparent"
