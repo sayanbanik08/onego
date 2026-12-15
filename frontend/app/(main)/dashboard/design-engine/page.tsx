@@ -834,14 +834,14 @@ export default function DesignEnginePage() {
 
     if (!hasLoadedWorkspace || !workspace || !activeCanvas) {
         return (
-            <main className="flex h-[calc(100vh-3.25rem)] items-center justify-center bg-black text-sm text-gray-400">
+            <main className="flex h-screen items-center justify-center bg-black text-sm text-gray-400">
                 Loading Design Engine...
             </main>
         );
     }
 
     return (
-        <main className="relative h-[calc(100vh-3.25rem)] overflow-hidden bg-black text-white">
+        <main className="relative flex h-screen flex-col overflow-hidden bg-black text-white">
             {/* Header */}
             <DesignEngineHeader
                 canvasName={activeCanvas.name}
@@ -854,7 +854,7 @@ export default function DesignEnginePage() {
             />
 
             {/* Editor Area */}
-            <div className="flex h-[calc(100%-3.5rem)] min-h-0">
+            <div className="flex min-h-0 flex-1">
                 {/* Left Panel */}
                 <ElementsPanel
                     isMenuOpen={isMenuOpen}

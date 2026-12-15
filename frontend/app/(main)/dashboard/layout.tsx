@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import accDetailsGetter from "@/lib/clerkUser";
 import DashboardHeader from "@/components/DashboardHeader";
+import DashboardHeaderVisibility from "@/components/DashboardHeaderVisibility";
 import { backendBaseUrl } from "@/lib/backendUrl";
 
 type DashboardLayoutProps = {
@@ -63,9 +64,11 @@ export default async function DashboardLayout({
     return (
         <div className="min-h-screen bg-[#000000] font-[family-name:var(--font-comfortaa)]">
             <div className="mx-auto w-full max-w-[1831px]">
-                <div className="px-4 pt-1 pb-2">
-                    <DashboardHeader accountResult={accountResult} />
-                </div>
+                <DashboardHeaderVisibility>
+                    <div className="px-4 pt-1 pb-2">
+                        <DashboardHeader accountResult={accountResult} />
+                    </div>
+                </DashboardHeaderVisibility>
                 {children}
             </div>
         </div>

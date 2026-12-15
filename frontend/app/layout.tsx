@@ -22,7 +22,7 @@ const comfortaa = Comfortaa({
 });
 
 export const metadata: Metadata = {
-  title: "OneGo",
+  title: "onego",
   description: "Make your first online portfolio in onego",
 };
 

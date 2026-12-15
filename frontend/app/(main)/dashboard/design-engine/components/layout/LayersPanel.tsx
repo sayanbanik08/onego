@@ -54,7 +54,7 @@ export default function LayersPanel({
 
     return (
         <section
-            className={`relative z-20 shrink-0 overflow-hidden border-t border-neutral-800 bg-neutral-950 ${
+            className={`relative z-20 shrink-0 overflow-hidden border-t border-neutral-800 bg-[#000000] ${
                 isMinimised ? "h-10" : "h-48"
             }`}
         >
