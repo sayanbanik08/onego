@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import Image from "next/image";
 
 type DesignEngineHeaderProps = {
     canvasName?: string;
@@ -28,7 +29,13 @@ export default function DesignEngineHeader({
     return (
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-neutral-800 px-6">
             <div className="flex min-w-0 items-center gap-3">
-                <h1 className="shrink-0 text-lg font-semibold">oneIDE</h1>
+                <Image
+                    src="/oneIDE.avif"
+                    alt="oneIDE"
+                    width={48}
+                    height={48}
+                    className="size-12 shrink-0 object-contain brightness-80"
+                />
                 <label className="sr-only" htmlFor="active-canvas-select">
                     Current canvas
                 </label>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -224,7 +224,7 @@ export default function DesignEnginePage() {
     const backgroundSettings =
         activeCanvas?.backgroundSettings ?? DEFAULT_BACKGROUND_SETTINGS;
 
-    const updateActiveCanvas = (
+    const updateActiveCanvas = useCallback((
         update: (canvas: CanvasDocument) => CanvasDocument
     ) => {
         setWorkspace((current) => {
@@ -241,24 +241,27 @@ export default function DesignEnginePage() {
                 ),
             };
         });
-    };
+    }, [routeCanvasId]);
 
-    const setElements: Dispatch<SetStateAction<CanvasElement[]>> = (update) => {
-        updateActiveCanvas((canvas) => ({
-            ...canvas,
-            elements: typeof update === "function"
-                ? update(canvas.elements)
-                : update,
-        }));
-    };
+    const setElements = useCallback<Dispatch<SetStateAction<CanvasElement[]>>>(
+        (update) => {
+            updateActiveCanvas((canvas) => ({
+                ...canvas,
+                elements: typeof update === "function"
+                    ? update(canvas.elements)
+                    : update,
+            }));
+        },
+        [updateActiveCanvas]
+    );
 
-    const selectBackgroundMode = () => {
+    const selectBackgroundMode = useCallback(() => {
         setIsBackgroundMode(true);
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         setSelectedElementId(null);
-    };
+    }, []);
 
     const updateBackgroundSettings = (
         updates: Partial<DashboardBackgroundSettings>
@@ -283,7 +286,7 @@ export default function DesignEnginePage() {
         }
     };
 
-    const toggleDrawMode = () => {
+    const toggleDrawMode = useCallback(() => {
         setIsDrawMode((prev) => {
             const next = !prev;
             if (next) {
@@ -294,9 +297,9 @@ export default function DesignEnginePage() {
             }
             return next;
         });
-    };
+    }, []);
 
-    const toggleEraserMode = () => {
+    const toggleEraserMode = useCallback(() => {
         setIsEraserMode((prev) => {
             const next = !prev;
             if (next) {
@@ -307,7 +310,7 @@ export default function DesignEnginePage() {
             }
             return next;
         });
-    };
+    }, []);
 
     const toggleFillMode = () => {
         setIsFillMode((prev) => {
@@ -329,14 +332,14 @@ export default function DesignEnginePage() {
         setEraserSettings((prev) => ({ ...prev, ...updates }));
     };
 
-    const addTextElement = () => {
+    const addTextElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         const newTextElement = createTextElement(elements.length + 1);
         setElements((prev) => [...prev, newTextElement]);
         setSelectedElementId(newTextElement.id);
-    };
+    }, [elements.length, setElements]);
 
     const addDrawElement = (newDrawElement: DrawElement) => {
         setElements((prev) => [...prev, newDrawElement]);
@@ -390,52 +393,52 @@ export default function DesignEnginePage() {
         setIsBackgroundMode(false);
     };
 
-    const addTableElement = () => {
+    const addTableElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         const newTableElement = createTableElement(elements.length + 1);
         setElements((prev) => [...prev, newTableElement]);
         setSelectedElementId(newTableElement.id);
-    };
+    }, [elements.length, setElements]);
 
-    const addClockElement = () => {
+    const addClockElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         const newClockElement = createClockElement(elements.length + 1);
         setElements((prev) => [...prev, newClockElement]);
         setSelectedElementId(newClockElement.id);
-    };
+    }, [elements.length, setElements]);
 
-    const addTimelineElement = () => {
+    const addTimelineElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         const newTimelineElement = createTimelineElement(elements.length + 1);
         setElements((prev) => [...prev, newTimelineElement]);
         setSelectedElementId(newTimelineElement.id);
-    };
+    }, [elements.length, setElements]);
 
-    const addCardElement = () => {
+    const addCardElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         const newCardElement = createCardElement(elements.length + 1);
         setElements((prev) => [...prev, newCardElement]);
         setSelectedElementId(newCardElement.id);
-    };
+    }, [elements.length, setElements]);
 
-    const addButtonElement = () => {
+    const addButtonElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         const newButtonElement = createButtonElement(elements.length + 1);
         setElements((prev) => [...prev, newButtonElement]);
         setSelectedElementId(newButtonElement.id);
-    };
+    }, [elements.length, setElements]);
 
-    const addNavigationElement = () => {
+    const addNavigationElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
@@ -449,7 +452,7 @@ export default function DesignEnginePage() {
             : current
         );
         setSelectedElementId(navigation.id);
-    };
+    }, [workspace]);
 
     const navigateToCanvas = (canvasId: string) => {
         const current = workspaceRef.current;
@@ -548,50 +551,131 @@ export default function DesignEnginePage() {
         }
     };
 
-    const addIconElement = () => {
+    const addIconElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         const newIconElement = createIconElement(elements.length + 1);
         setElements((prev) => [...prev, newIconElement]);
         setSelectedElementId(newIconElement.id);
-    };
+    }, [elements.length, setElements]);
 
-    const addImageElement = () => {
+    const addImageElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         const newImageElement = createImageElement(elements.length + 1);
         setElements((prev) => [...prev, newImageElement]);
         setSelectedElementId(newImageElement.id);
-    };
+    }, [elements.length, setElements]);
 
-    const addFormElement = () => {
+    const addFormElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         const newFormElement = createFormElement(elements.length + 1);
         setElements((prev) => [...prev, newFormElement]);
         setSelectedElementId(newFormElement.id);
-    };
+    }, [elements.length, setElements]);
 
-    const addGridElement = () => {
+    const addGridElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         const newGridElement = createGridElement(elements.length + 1);
         setElements((prev) => [...prev, newGridElement]);
         setSelectedElementId(newGridElement.id);
-    };
+    }, [elements.length, setElements]);
 
-    const addProgressElement = () => {
+    const addProgressElement = useCallback(() => {
         setIsDrawMode(false);
         setIsFillMode(false);
         setIsEraserMode(false);
         const newProgressElement = createProgressElement(elements.length + 1);
         setElements((prev) => [...prev, newProgressElement]);
         setSelectedElementId(newProgressElement.id);
-    };
+    }, [elements.length, setElements]);
+
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            const key = event.key.toLowerCase();
+            if (
+                !event.shiftKey ||
+                event.ctrlKey ||
+                event.altKey ||
+                event.metaKey ||
+                (key !== "n" &&
+                    key !== "d" &&
+                    key !== "e" &&
+                    key !== "t" &&
+                    key !== "i" &&
+                    key !== "b" &&
+                    key !== "c" &&
+                    key !== "a" &&
+                    key !== "g" &&
+                    key !== "r" &&
+                    key !== "p" &&
+                    key !== "l" &&
+                    key !== "m" &&
+                    key !== "x" &&
+                    key !== "f")
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            if (key === "n") {
+                addNavigationElement();
+            } else if (key === "d") {
+                toggleDrawMode();
+            } else if (key === "e") {
+                toggleEraserMode();
+            } else if (key === "t") {
+                addTextElement();
+            } else if (key === "i") {
+                addImageElement();
+            } else if (key === "b") {
+                addButtonElement();
+            } else if (key === "a") {
+                selectBackgroundMode();
+            } else if (key === "g") {
+                addGridElement();
+            } else if (key === "r") {
+                addCardElement();
+            } else if (key === "p") {
+                addProgressElement();
+            } else if (key === "l") {
+                addClockElement();
+            } else if (key === "m") {
+                addTimelineElement();
+            } else if (key === "x") {
+                addTableElement();
+            } else if (key === "f") {
+                addFormElement();
+            } else {
+                addIconElement();
+            }
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [
+        addNavigationElement,
+        addClockElement,
+        addTimelineElement,
+        addTableElement,
+        addTextElement,
+        addImageElement,
+        addButtonElement,
+        addFormElement,
+        addIconElement,
+        addCardElement,
+        addGridElement,
+        addProgressElement,
+        selectBackgroundMode,
+        toggleDrawMode,
+        toggleEraserMode,
+    ]);
 
     const selectedElement =
         workspace?.sharedNavigation?.id === selectedElementId
