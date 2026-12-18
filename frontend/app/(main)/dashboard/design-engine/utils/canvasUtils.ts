@@ -341,8 +341,8 @@ export function getElementDimensions(
     if (el.type === "text") {
         const textEl = el as TextElement;
         return {
-            width: Math.max(80, textEl.text.length * textEl.fontSize * 0.7 + 20),
-            height: Math.max(40, textEl.fontSize * 1.5 + 10),
+            width: Math.max(80, textEl.text.length * 24 * 0.7 + 20),
+            height: Math.max(40, 24 * 1.5 + 10),
             scale: 1,
             origin: "center",
         };

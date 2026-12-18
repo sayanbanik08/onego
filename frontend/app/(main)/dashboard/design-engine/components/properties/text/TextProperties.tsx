@@ -1,265 +1,348 @@
+import { useState } from "react";
 import type { TextElement } from "../../../types/elements";
+import ImageTransformSection from "../image/ImageTransformSection";
+import ImageShadowSection from "../image/ImageShadowSection";
 
 type Props = {
     element: TextElement;
     updateElement: (id: string, updates: Partial<TextElement>) => void;
+    isFloating?: boolean;
 };
 
-export default function TextProperties({ element, updateElement }: Props) {
+export default function TextProperties({ element, updateElement, isFloating = false }: Props) {
+    const [strokeWidthDraft, setStrokeWidthDraft] = useState<string | null>(null);
+    const [textBackgroundColor, setTextBackgroundColor] = useState(
+        element.backgroundColor && element.backgroundColor !== "transparent"
+            ? element.backgroundColor
+            : "#ffffff"
+    );
+    const strokeWidthInputValue = strokeWidthDraft ?? String(element.strokeWidth ?? 0);
+    const isBackgroundEnabled =
+        Boolean(element.backgroundColor) && element.backgroundColor !== "transparent";
+
+    const textWidth = element.width ?? Math.max(
+        80,
+        element.text.length * 24 * 0.7 + 20
+    );
+    const textHeight = element.height ?? Math.max(
+        40,
+        24 * 1.5 + 10
+    );
+
     return (
-        <div className="mt-6 space-y-5">
+        <div className="flex flex-col gap-5">
 
             {/* Element Information */}
-            <div className="rounded-lg border border-gray-800 bg-gray-900/50 px-3 py-3">
+            <div className={`border px-3 py-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
                 <div className="text-sm font-medium text-white">
                     Element {element.serialNumber}
                 </div>
 
-                <div className="mt-1 text-xs text-gray-500">
+                <div className={`mt-1 text-xs ${isFloating ? "text-white" : "text-gray-500"}`}>
                     Type: Text
                 </div>
             </div>
 
-            {/* Text */}
-            <div>
-                <label className="mb-2 block text-xs font-medium text-gray-400">
-                    Text
-                </label>
+            <section className="space-y-3">
+                <h3 className="text-sm font-medium text-gray-200">Text</h3>
+                <div className={`border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                    <input
+                        type="text"
+                        value={element.text}
+                        onChange={(event) => updateElement(element.id, { text: event.target.value })}
+                        className={`w-full border px-2.5 py-2 text-sm text-white outline-none ${isFloating ? "border-white/60" : "border-neutral-500"} bg-neutral-800 focus:border-neutral-300`}
+                    />
+                </div>
+            </section>
 
-                <input
-                    type="text"
-                    value={element.text}
-                    onChange={(event) =>
-                        updateElement(element.id, {
-                            text: event.target.value,
-                        })
-                    }
-                    className="w-full rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-white outline-none focus:border-gray-500"
-                />
-            </div>
-
-            {/* Font Size */}
-            <div>
-                <label className="mb-2 block text-xs font-medium text-gray-400">
-                    Font Size
-                </label>
-
-                <input
-                    type="number"
-                    min="1"
-                    value={element.fontSize}
-                    onChange={(event) =>
-                        updateElement(element.id, {
-                            fontSize: Number(event.target.value),
-                        })
-                    }
-                    className="w-full rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-white outline-none focus:border-gray-500"
-                />
-            </div>
-
-            {/* Font Weight */}
-            <div>
-                <div className="mb-2 flex items-center justify-between">
-                    <label className="text-xs font-medium text-gray-400">
-                        Font Weight
+            <section className="space-y-3">
+                <h3 className="text-sm font-medium text-gray-200">Typography</h3>
+                <div className={`space-y-3 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                    <label className={`block space-y-1.5 text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
+                        Font Family
+                        <select
+                            value={element.fontFamily}
+                            onChange={(event) => updateElement(element.id, { fontFamily: event.target.value })}
+                            className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-sm text-white outline-none focus:border-neutral-300"
+                        >
+                            {["Arial","Helvetica","Verdana","Tahoma","Trebuchet MS","Georgia","Times New Roman","Garamond","Courier New","Lucida Console","Impact","Comic Sans MS","Arial Black","Palatino Linotype","Book Antiqua"].map((font) => (
+                                <option key={font} value={font}>{font}</option>
+                            ))}
+                        </select>
                     </label>
 
-                    <span className="text-xs text-gray-500">
-                        {element.fontWeight}
-                    </span>
+                    <label className={`block space-y-1.5 text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
+                        Font Style
+                        <select
+                            value={element.fontStyle === "italic-underline" || (element.fontStyle === "italic" && element.underline) ? "italic-underline" : element.underline || element.fontStyle === "underline" ? "underline" : element.fontStyle === "italic" ? "italic" : "normal"}
+                            onChange={(event) => {
+                                const value = event.target.value;
+                                if (value === "italic") updateElement(element.id, { fontStyle: "italic", underline: false });
+                                else if (value === "underline") updateElement(element.id, { fontStyle: "underline", underline: true });
+                                else if (value === "italic-underline") updateElement(element.id, { fontStyle: "italic-underline", underline: true });
+                                else updateElement(element.id, { fontStyle: "normal", underline: false });
+                            }}
+                            className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-sm text-white outline-none focus:border-neutral-300"
+                        >
+                            <option value="normal">Normal</option>
+                            <option value="italic">Italic</option>
+                            <option value="underline">Underline</option>
+                            <option value="italic-underline">Italic & Underline</option>
+                        </select>
+                    </label>
                 </div>
+            </section>
 
-                <input
-                    type="range"
-                    min="300"
-                    max="900"
-                    step="100"
-                    value={element.fontWeight}
-                    onChange={(event) =>
-                        updateElement(element.id, {
-                            fontWeight: Number(event.target.value),
-                        })
-                    }
-                    className="w-full"
-                />
-
-                <div className="mt-1 flex justify-between text-[10px] text-gray-600">
-                    <span>Light</span>
-                    <span>Normal</span>
-                    <span>Bold</span>
-                    <span>Black</span>
-                </div>
-            </div>
-
-            {/* Font Family */}
-            <div>
-                <label className="mb-2 block text-xs font-medium text-gray-400">
-                    Font Family
-                </label>
-
-                <select
-                    value={element.fontFamily}
-                    onChange={(event) =>
-                        updateElement(element.id, {
-                            fontFamily: event.target.value,
-                        })
-                    }
-                    className="w-full rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-white outline-none focus:border-gray-500"
-                >
-                    <option value="Arial">Arial</option>
-                    <option value="Helvetica">Helvetica</option>
-                    <option value="Verdana">Verdana</option>
-                    <option value="Tahoma">Tahoma</option>
-                    <option value="Trebuchet MS">Trebuchet MS</option>
-                    <option value="Georgia">Georgia</option>
-                    <option value="Times New Roman">Times New Roman</option>
-                    <option value="Garamond">Garamond</option>
-                    <option value="Courier New">Courier New</option>
-                    <option value="Lucida Console">Lucida Console</option>
-                    <option value="Impact">Impact</option>
-                    <option value="Comic Sans MS">Comic Sans MS</option>
-                    <option value="Arial Black">Arial Black</option>
-                    <option value="Palatino Linotype">Palatino Linotype</option>
-                    <option value="Book Antiqua">Book Antiqua</option>
-                </select>
-            </div>
-
-            {/* Font Style */}
-            <div>
-                <label className="mb-2 block text-xs font-medium text-gray-400">
-                    Font Style
-                </label>
-
-                <select
-                    value={
-                        element.fontStyle === "italic-underline" ||
-                        (element.fontStyle === "italic" && element.underline)
-                            ? "italic-underline"
-                            : element.underline || element.fontStyle === "underline"
-                            ? "underline"
-                            : element.fontStyle === "italic"
-                            ? "italic"
-                            : "normal"
-                    }
-                    onChange={(event) => {
-                        const value = event.target.value;
-                        if (value === "italic") {
-                            updateElement(element.id, { fontStyle: "italic", underline: false });
-                        } else if (value === "underline") {
-                            updateElement(element.id, { fontStyle: "underline", underline: true });
-                        } else if (value === "italic-underline") {
-                            updateElement(element.id, { fontStyle: "italic-underline", underline: true });
-                        } else {
-                            updateElement(element.id, { fontStyle: "normal", underline: false });
-                        }
-                    }}
-                    className="w-full rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-white outline-none focus:border-gray-500"
-                >
-                    <option value="normal">Normal</option>
-                    <option value="italic">Italic</option>
-                    <option value="underline">Underline</option>
-                    <option value="italic-underline">Italic & Underline</option>
-                </select>
-            </div>
-
-            {/* Color */}
-            <div>
-                <label className="mb-2 block text-xs font-medium text-gray-400">
-                    Color
-                </label>
-
-                <div className="flex items-center gap-3">
-                    <input
-                        type="color"
-                        value={element.color}
-                        onChange={(event) =>
-                            updateElement(element.id, {
-                                color: event.target.value,
-                            })
-                        }
-                        className="h-9 w-12 cursor-pointer rounded border border-gray-700 bg-gray-900"
-                    />
-
-                    <span className="text-sm text-gray-300">
-                        {element.color}
-                    </span>
-                </div>
-            </div>
-
-            {/* Background Color */}
-            <div>
-                <label className="mb-2 block text-xs font-medium text-gray-400">
-                    Background Color
-                </label>
-
-                <div className="flex items-center gap-3">
-                    <input
-                        type="color"
-                        value={
-                            element.backgroundColor &&
-                            element.backgroundColor !== "transparent"
-                                ? element.backgroundColor
-                                : "#ffffff"
-                        }
-                        onChange={(event) =>
-                            updateElement(element.id, {
-                                backgroundColor: event.target.value,
-                            })
-                        }
-                        className="h-9 w-12 cursor-pointer rounded border border-gray-700 bg-gray-900"
-                    />
-
-                    <span className="text-sm text-gray-300">
-                        {element.backgroundColor &&
-                        element.backgroundColor !== "transparent"
-                            ? element.backgroundColor
-                            : "Transparent"}
-                    </span>
-
-                    {element.backgroundColor &&
-                        element.backgroundColor !== "transparent" && (
-                            <button
-                                type="button"
-                                onClick={() =>
+            <section className="space-y-3">
+                <h3 className="text-sm font-medium text-gray-200">Colors</h3>
+                <div className={`space-y-3 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                    <label className={`flex items-center justify-between text-sm ${isFloating ? "text-white" : "text-gray-400"}`}>
+                        Color
+                        <input type="color" value={element.color} onChange={(event) => updateElement(element.id, { color: event.target.value })} className="h-8 w-10 cursor-pointer border border-neutral-500 bg-transparent p-0.5" />
+                    </label>
+                    <div className={`flex items-center justify-between text-sm ${isFloating ? "text-white" : "text-gray-400"}`}>
+                        <span>Enable Background</span>
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isBackgroundEnabled}
+                            aria-label="Enable text background"
+                            onClick={() => {
+                                if (isBackgroundEnabled) {
+                                    setTextBackgroundColor(
+                                        element.backgroundColor && element.backgroundColor !== "transparent"
+                                            ? element.backgroundColor
+                                            : textBackgroundColor
+                                    );
                                     updateElement(element.id, {
                                         backgroundColor: "transparent",
-                                    })
+                                    });
+                                } else {
+                                    updateElement(element.id, {
+                                        backgroundColor: textBackgroundColor,
+                                    });
                                 }
-                                className="rounded border border-gray-700 bg-gray-800 px-2 py-1 text-xs text-gray-400 transition hover:bg-gray-700 hover:text-white"
-                                title="Reset to transparent"
-                            >
-                                Clear
-                            </button>
-                        )}
+                            }}
+                            className={`relative h-5 w-9 rounded-full border px-0.5 transition-colors ${
+                                isBackgroundEnabled
+                                    ? "border-neutral-300 bg-neutral-600"
+                                    : "border-neutral-500 bg-neutral-800"
+                            }`}
+                        >
+                            <span
+                                className={`absolute left-0.5 top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform ${
+                                    isBackgroundEnabled
+                                        ? "translate-x-4"
+                                        : "translate-x-0"
+                                }`}
+                            />
+                        </button>
+                    </div>
+                    {isBackgroundEnabled && (
+                        <label className={`flex items-center justify-between text-sm ${isFloating ? "text-white" : "text-gray-400"}`}>
+                            Background Color
+                            <input
+                                type="color"
+                                value={textBackgroundColor}
+                                onChange={(event) => {
+                                    setTextBackgroundColor(event.target.value);
+                                    updateElement(element.id, { backgroundColor: event.target.value });
+                                }}
+                                className="h-8 w-10 cursor-pointer border border-neutral-500 bg-transparent p-0.5"
+                            />
+                        </label>
+                    )}
                 </div>
-            </div>
+            </section>
 
-            {/* Rotation */}
-            <div>
-                <div className="mb-2 flex items-center justify-between">
-                    <label className="text-xs font-medium text-gray-400">
-                        Rotation
-                    </label>
+            <section className="space-y-3">
+                <h3 className="text-sm font-medium text-gray-200">Frame Dimensions</h3>
+                <div className={`space-y-3 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                    <div className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                            <span className={`text-xs font-medium ${isFloating ? "text-white" : "text-gray-400"}`}>Width</span>
+                            <div className="flex items-center gap-2">
+                                <input
+                                    type="number"
+                                    min={element.widthUnit === "%" ? 10 : 24}
+                                    max={element.widthUnit === "%" ? 100 : 1200}
+                                    value={Math.round(textWidth)}
+                                    onChange={(event) =>
+                                        updateElement(element.id, {
+                                            width: Math.max(1, Number(event.target.value)),
+                                        })
+                                    }
+                                    className="w-14 border border-neutral-500 bg-neutral-950 px-1.5 py-0.5 text-right font-mono text-xs text-white outline-none focus:border-neutral-300"
+                                />
+                                <div className="flex border border-neutral-500 bg-neutral-950 p-0.5">
+                                    {(["px", "%"] as const).map((unit) => (
+                                        <button
+                                            key={unit}
+                                            type="button"
+                                            onClick={() =>
+                                                updateElement(element.id, {
+                                                    widthUnit: unit,
+                                                    width: unit === "%" ? 100 : Math.round(textWidth),
+                                                })
+                                            }
+                                            className={`px-1.5 py-0.5 text-[10px] ${
+                                                (element.widthUnit ?? "px") === unit
+                                                    ? "bg-neutral-600 font-medium text-white"
+                                                    : "text-gray-400 hover:bg-neutral-700 hover:text-white"
+                                            }`}
+                                        >
+                                            {unit === "px" ? "PX" : "%"}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        <input
+                            type="range"
+                            min={element.widthUnit === "%" ? 10 : 24}
+                            max={element.widthUnit === "%" ? 100 : 1200}
+                            step={1}
+                            value={textWidth}
+                            onChange={(event) =>
+                                updateElement(element.id, {
+                                    width: Number(event.target.value),
+                                })
+                            }
+                            className="w-full cursor-pointer accent-neutral-400"
+                        />
+                    </div>
 
-                    <span className="text-xs text-gray-500">
-                        {element.rotation}°
-                    </span>
+                    <div className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                            <span className={`text-xs font-medium ${isFloating ? "text-white" : "text-gray-400"}`}>Height</span>
+                            <div className="flex items-center gap-2">
+                                <input
+                                    type="number"
+                                    min={element.heightUnit === "%" ? 10 : 24}
+                                    max={element.heightUnit === "%" ? 100 : 1120}
+                                    value={Math.round(textHeight)}
+                                    onChange={(event) =>
+                                        updateElement(element.id, {
+                                            height: Math.max(1, Number(event.target.value)),
+                                        })
+                                    }
+                                    className="w-14 border border-neutral-500 bg-neutral-950 px-1.5 py-0.5 text-right font-mono text-xs text-white outline-none focus:border-neutral-300"
+                                />
+                                <div className="flex border border-neutral-500 bg-neutral-950 p-0.5">
+                                    {(["px", "%"] as const).map((unit) => (
+                                        <button
+                                            key={unit}
+                                            type="button"
+                                            onClick={() =>
+                                                updateElement(element.id, {
+                                                    heightUnit: unit,
+                                                    height: unit === "%" ? 100 : Math.round(textHeight),
+                                                })
+                                            }
+                                            className={`px-1.5 py-0.5 text-[10px] ${
+                                                (element.heightUnit ?? "px") === unit
+                                                    ? "bg-neutral-600 font-medium text-white"
+                                                    : "text-gray-400 hover:bg-neutral-700 hover:text-white"
+                                            }`}
+                                        >
+                                            {unit === "px" ? "PX" : "%"}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        <input
+                            type="range"
+                            min={element.heightUnit === "%" ? 10 : 24}
+                            max={element.heightUnit === "%" ? 100 : 1120}
+                            step={1}
+                            value={textHeight}
+                            onChange={(event) =>
+                                updateElement(element.id, {
+                                    height: Number(event.target.value),
+                                })
+                            }
+                            className="w-full cursor-pointer accent-neutral-400"
+                        />
+                    </div>
+
+                    <div className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                            <span className={`text-xs font-medium ${isFloating ? "text-white" : "text-gray-400"}`}>Stroke Width</span>
+                            <div className="flex items-center gap-2">
+                                <input
+                                    type="number"
+                                    min={0}
+                                    max={5}
+                                    step={0.1}
+                                    value={strokeWidthInputValue}
+                                    onChange={(event) => {
+                                        const value = event.target.value;
+                                        setStrokeWidthDraft(value);
+                                        if (value === "") return;
+
+                                        const nextStrokeWidth = Number(value);
+                                        if (Number.isFinite(nextStrokeWidth) && nextStrokeWidth >= 0 && nextStrokeWidth <= 5) {
+                                            updateElement(element.id, { strokeWidth: Math.round(nextStrokeWidth * 10) / 10 });
+                                        }
+                                    }}
+                                    onBlur={() => {
+                                        const nextStrokeWidth = Number(strokeWidthDraft ?? element.strokeWidth ?? 0);
+                                        if (
+                                            strokeWidthDraft !== null &&
+                                            strokeWidthDraft !== "" &&
+                                            Number.isFinite(nextStrokeWidth) &&
+                                            nextStrokeWidth >= 0 &&
+                                            nextStrokeWidth <= 5
+                                        ) {
+                                            updateElement(element.id, { strokeWidth: Math.round(nextStrokeWidth * 10) / 10 });
+                                        } else {
+                                            setStrokeWidthDraft(null);
+                                        }
+                                    }}
+                                    onKeyDown={(event) => {
+                                        if (event.key === "Enter") event.currentTarget.blur();
+                                    }}
+                                    className="w-14 border border-neutral-500 bg-neutral-950 px-1.5 py-0.5 text-right font-mono text-xs text-white outline-none focus:border-neutral-300"
+                                />
+                                <div className="border border-neutral-500 bg-neutral-950 px-1.5 py-0.5 text-[10px] font-medium text-white">PX</div>
+                            </div>
+                        </div>
+                        <input
+                            type="range"
+                            min={0}
+                            max={5}
+                            step={0.1}
+                            value={element.strokeWidth ?? 0}
+                            onChange={(event) => {
+                                const nextStrokeWidth = Number(event.target.value);
+                                const roundedStrokeWidth = Math.round(nextStrokeWidth * 10) / 10;
+                                setStrokeWidthDraft(String(roundedStrokeWidth));
+                                updateElement(element.id, { strokeWidth: roundedStrokeWidth });
+                            }}
+                            className="w-full cursor-pointer accent-neutral-400"
+                        />
+                    </div>
                 </div>
+            </section>
 
-                <input
-                    type="range"
-                    min="-360"
-                    max="360"
-                    step="1"
-                    value={element.rotation}
-                    onChange={(event) =>
-                        updateElement(element.id, {
-                            rotation: Number(event.target.value),
-                        })
-                    }
-                    className="w-full"
-                />
-            </div>
+            <ImageTransformSection
+                element={{
+                    ...element,
+                    size: element.size ?? 100,
+                    opacity: element.opacity ?? 1,
+                }}
+                updateElement={(updates) => updateElement(element.id, updates)}
+                appearance="neutral"
+                isFloating={isFloating}
+            />
+            <ImageShadowSection
+                element={element}
+                updateElement={(updates) => updateElement(element.id, updates)}
+                appearance="neutral"
+                isFloating={isFloating}
+                title={isBackgroundEnabled ? "Shadow Effects" : "Text Shadow"}
+            />
         </div>
     );
 }

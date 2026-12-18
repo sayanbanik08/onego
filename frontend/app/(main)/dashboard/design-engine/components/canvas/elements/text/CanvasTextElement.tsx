@@ -1,6 +1,10 @@
 import React from "react";
 import { X } from "lucide-react";
 import type { PointerEvent as ReactPointerEvent } from "react";
+import {
+    getElementShadow,
+    getElementTextShadow,
+} from "../image/imageHelpers";
 import type {
     CanvasElement,
     EraserSettings,
@@ -37,9 +41,28 @@ export function CanvasTextElement({
 }: CanvasTextElementProps) {
     const textApproxW = Math.max(
         80,
-        element.text.length * element.fontSize * 0.7 + 20
+        element.text.length * 24 * 0.7 + 20
     );
-    const textApproxH = Math.max(40, element.fontSize * 1.5 + 10);
+    const textApproxH = Math.max(40, 24 * 1.5 + 10);
+    const hasBackground =
+        Boolean(element.backgroundColor) &&
+        element.backgroundColor !== "transparent";
+    const frameWidth =
+        element.widthUnit === "%"
+            ? textApproxW
+            : element.width ?? textApproxW;
+    const frameHeight =
+        element.heightUnit === "%"
+            ? textApproxH
+            : element.height ?? textApproxH;
+    const textScaleX =
+        element.widthUnit === "%"
+            ? 1
+            : frameWidth / textApproxW;
+    const textScaleY =
+        element.heightUnit === "%"
+            ? 1
+            : frameHeight / textApproxH;
 
     const liveTextEraserPath =
         isEraserMode && isErasing && currentEraserPoints
@@ -50,7 +73,7 @@ export function CanvasTextElement({
                       width: textApproxW,
                       height: textApproxH,
                       rotation: element.rotation,
-                      size: 100,
+                      size: element.size ?? 100,
                   })
               )
             : null;
@@ -70,11 +93,19 @@ export function CanvasTextElement({
                     : isSelected
                     ? "cursor-move outline outline-2 outline-blue-500"
                     : "cursor-move"
-            }`}
+            } flex items-center justify-center`}
             style={{
                 left: element.x,
                 top: element.y,
-                transform: `rotate(${element.rotation}deg)`,
+                width: element.widthUnit === "%"
+                    ? `${element.width ?? textApproxW}%`
+                    : `${element.width ?? textApproxW}px`,
+                height: element.heightUnit === "%"
+                    ? `${element.height ?? textApproxH}%`
+                    : `${element.height ?? textApproxH}px`,
+                transform: `rotate(${element.rotation}deg) scale(${
+                    (element.size ?? 100) / 100
+                })`,
                 transformOrigin: "center center",
                 pointerEvents: isEraserMode ? "none" : "auto",
                 mask: hasTextMask
@@ -86,20 +117,21 @@ export function CanvasTextElement({
                 opacity:
                     element.opacity !== undefined ? element.opacity : 1,
                 backgroundColor:
-                    element.backgroundColor &&
-                    element.backgroundColor !== "transparent"
+                    hasBackground
                         ? element.backgroundColor
                         : undefined,
                 padding:
-                    element.backgroundColor &&
-                    element.backgroundColor !== "transparent"
+                    hasBackground
                         ? "4px 8px"
                         : undefined,
                 borderRadius:
-                    element.backgroundColor &&
-                    element.backgroundColor !== "transparent"
+                    hasBackground
                         ? "4px"
                         : undefined,
+                boxShadow:
+                    hasBackground
+                        ? getElementShadow(element)
+                        : "none",
             }}
         >
             {/* SVG Defs for Text Mask */}
@@ -162,9 +194,9 @@ export function CanvasTextElement({
             {/* Text */}
             <span
                 style={{
-                    fontSize: element.fontSize,
+                    display: "inline-block",
+                    fontSize: 24,
                     color: element.color,
-                    fontWeight: element.fontWeight,
                     fontFamily: element.fontFamily,
                     fontStyle:
                         element.fontStyle === "italic" ||
@@ -177,7 +209,18 @@ export function CanvasTextElement({
                         element.fontStyle === "italic-underline"
                             ? "underline"
                             : "none",
+                    WebkitTextStroke:
+                        (element.strokeWidth ?? 0) > 0
+                            ? `${element.strokeWidth}px ${element.color}`
+                            : undefined,
+                    paintOrder: "stroke fill",
+                    textShadow:
+                        hasBackground
+                            ? "none"
+                            : getElementTextShadow(element),
                     whiteSpace: "pre",
+                    transform: `scale(${textScaleX}, ${textScaleY})`,
+                    transformOrigin: "center center",
                 }}
             >
                 {element.text}

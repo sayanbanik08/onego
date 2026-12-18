@@ -1,6 +1,7 @@
 import type { DrawShapeType, PencilSettings } from "../../../types/elements";
 import DrawShapesSection from "./DrawShapesSection";
 import ImageShadowSection from "../image/ImageShadowSection";
+import ImageTransformSection from "../image/ImageTransformSection";
 
 type Props = {
     elementsCount: number;
@@ -39,52 +40,18 @@ export default function PencilProperties({
                 />
             </section>
 
-            <section className="order-4 space-y-3">
-                <h3 className="text-sm font-medium text-gray-200">Transform &amp; Scale</h3>
-                <div className={`space-y-3 border p-3 w-full min-w-0 max-w-full overflow-hidden ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
-                    <div className="space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                            <span className={`text-xs font-medium ${isFloating ? "text-white" : "text-gray-400"}`}>Overall Scale</span>
-                            <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>{pencilSettings.size ?? 100}%</span>
-                        </div>
-                        <input type="range" min="10" max="250" step="1" value={pencilSettings.size ?? 100}
-                            onChange={(event) => updatePencilSettings({ size: Number(event.target.value) })}
-                            className="w-full cursor-pointer accent-neutral-400"
-                        />
-                    </div>
-
-                    <div>
-                        <div className="mb-2 flex items-center justify-between">
-                            <label className={`text-xs font-medium ${isFloating ? "text-white" : "text-gray-400"}`}>Opacity</label>
-                            <span className={`text-xs ${isFloating ? "text-white" : "text-gray-500"}`}>{Math.round(pencilSettings.opacity * 100)}%</span>
-                        </div>
-                        <input type="range" min="0.05" max="1" step="0.05" value={pencilSettings.opacity}
-                            onChange={(event) => updatePencilSettings({ opacity: Number(event.target.value) })}
-                            className="w-full cursor-pointer accent-neutral-400"
-                        />
-                    </div>
-
-                    <div>
-                        <div className="mb-2 flex items-center justify-between">
-                            <label className={`text-xs font-medium ${isFloating ? "text-white" : "text-gray-400"}`}>Rotation</label>
-                            <div className={`flex items-center gap-1.5 font-mono text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
-                                <span>{pencilSettings.rotation ?? 0}°</span>
-                                {(pencilSettings.rotation ?? 0) !== 0 && (
-                                    <button type="button" onClick={() => updatePencilSettings({ rotation: 0 })}
-                                        className="text-[10px] text-blue-400 hover:underline"
-                                    >
-                                        Reset
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                        <input type="range" min="-360" max="360" step="1" value={pencilSettings.rotation ?? 0}
-                            onChange={(event) => updatePencilSettings({ rotation: Number(event.target.value) })}
-                            className="w-full cursor-pointer accent-neutral-400"
-                        />
-                    </div>
-                </div>
-            </section>
+            <div className="order-4">
+                <ImageTransformSection
+                    element={{
+                        ...pencilSettings,
+                        size: pencilSettings.size ?? 100,
+                        rotation: pencilSettings.rotation ?? 0,
+                    }}
+                    updateElement={(updates) => updatePencilSettings(updates)}
+                    appearance="neutral"
+                    isFloating={isFloating}
+                />
+            </div>
 
             <section className="order-3 space-y-3">
                 <h3 className="text-sm font-medium text-gray-200">Frame Dimensions</h3>

@@ -17,15 +17,25 @@ export type TextElement = {
     x: number;
     y: number;
     text: string;
-    fontSize: number;
     color: string;
     backgroundColor?: string;
-    fontWeight: number;
     fontFamily: string;
     fontStyle: "normal" | "italic" | "underline" | "italic-underline";
     underline?: boolean;
+    size?: number;
+    width?: number;
+    height?: number;
+    widthUnit?: "px" | "%";
+    heightUnit?: "px" | "%";
+    strokeWidth?: number;
     rotation: number;
     opacity?: number;
+    shadow?: ButtonShadowPreset;
+    shadowColor?: string;
+    shadowBlur?: number;
+    shadowOffsetX?: number;
+    shadowOffsetY?: number;
+    shadowSpread?: number;
     eraserPaths?: EraserPath[];
 };
 

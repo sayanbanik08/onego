@@ -1,8 +1,7 @@
-import type { ImageElement } from "../../../../types/image";
 import type { ButtonShadowPreset } from "../../../../types/button";
 
 type ShadowStyleElement = {
-    shadow: ButtonShadowPreset;
+    shadow?: ButtonShadowPreset;
     shadowColor?: string;
     shadowBlur?: number;
     shadowOffsetX?: number;
@@ -40,6 +39,33 @@ export function getElementShadow(element: ShadowStyleElement): string {
         return `${element.shadowOffsetX ?? 0}px ${element.shadowOffsetY ?? 4}px ${element.shadowBlur ?? 12}px ${element.shadowSpread ?? 0}px ${element.shadowColor ?? "rgba(0,0,0,0.35)"}`;
     }
     return "none";
+}
+
+export function getElementTextShadow(element: ShadowStyleElement): string {
+    if (element.shadow === "custom") {
+        const offsetX = element.shadowOffsetX ?? 0;
+        const offsetY = element.shadowOffsetY ?? 4;
+        const blur = element.shadowBlur ?? 12;
+        const spread = element.shadowSpread ?? 0;
+        const color = element.shadowColor ?? "rgba(0,0,0,0.35)";
+        const baseShadow = `${offsetX}px ${offsetY}px ${blur}px ${color}`;
+
+        if (spread <= 0) return baseShadow;
+
+        const spreadShadows = [];
+        for (let index = 0; index < 16; index += 1) {
+            const angle = (index * Math.PI * 2) / 16;
+            const x = Math.round(Math.cos(angle) * spread * 10) / 10;
+            const y = Math.round(Math.sin(angle) * spread * 10) / 10;
+            spreadShadows.push(
+                `${offsetX + x}px ${offsetY + y}px ${Math.max(0, blur - spread)}px ${color}`
+            );
+        }
+        return [baseShadow, ...spreadShadows].join(", ");
+    }
+
+    const boxShadow = getElementShadow(element);
+    return boxShadow === "none" ? "none" : boxShadow;
 }
 
 // ── 2. REDIRECT HANDLER ─────────────────────────────────────────────────────

@@ -17,6 +17,7 @@ type ImageShadowSectionProps<TElement extends ShadowElement> = {
     updateElement: (updates: Partial<TElement>) => void;
     appearance?: "default" | "neutral";
     isFloating?: boolean;
+    title?: string;
 };
 
 const SHADOW_PRESETS: { label: string; value: ButtonShadowPreset }[] = [
@@ -36,6 +37,7 @@ export default function ImageShadowSection<TElement extends ShadowElement>({
     updateElement,
     appearance = "default",
     isFloating = false,
+    title,
 }: ImageShadowSectionProps<TElement>) {
     const isCustom = element.shadow === "custom";
     const isNeutralAppearance = appearance === "neutral";
@@ -67,7 +69,7 @@ export default function ImageShadowSection<TElement extends ShadowElement>({
         >
             {isNeutralAppearance && (
                 <h3 className="text-sm font-medium text-gray-200">
-                    Shadow Effects
+                    {title ?? "Shadow Effects"}
                 </h3>
             )}
             <div

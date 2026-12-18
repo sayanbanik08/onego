@@ -2,6 +2,7 @@ import type { DrawElement, DrawShapeType, PencilSettings } from "../../../types/
 import { PaintBucket } from "lucide-react";
 import DrawShapesSection from "./DrawShapesSection";
 import ImageShadowSection from "../image/ImageShadowSection";
+import ImageTransformSection from "../image/ImageTransformSection";
 import { DRAW_SHAPE_OPTIONS } from "../../../utils/drawShapes";
 
 type Props = {
@@ -49,68 +50,28 @@ export default function DrawProperties({
                 />
             </section>
 
-            <section className="order-4 space-y-3">
-                <h3 className="text-sm font-medium text-gray-200">Transform &amp; Scale</h3>
-                <div className={`space-y-3 border p-3 w-full min-w-0 max-w-full overflow-hidden ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
-                    <div className="space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                            <span className={`text-xs font-medium ${isFloating ? "text-white" : "text-gray-400"}`}>Overall Scale</span>
-                            <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>{element.size ?? 100}%</span>
-                        </div>
-                        <input type="range" min="10" max="250" step="1" value={element.size ?? 100}
-                            onChange={(event) => {
-                                const val = Number(event.target.value);
-                                updateElement(element.id, { size: val });
-                                updatePencilSettings({ size: val });
-                            }}
-                            className="w-full cursor-pointer accent-neutral-400"
-                        />
-                    </div>
-
-                    <div>
-                        <div className="mb-2 flex items-center justify-between">
-                            <label className={`text-xs font-medium ${isFloating ? "text-white" : "text-gray-400"}`}>Opacity</label>
-                            <span className={`text-xs ${isFloating ? "text-white" : "text-gray-500"}`}>{Math.round(element.opacity * 100)}%</span>
-                        </div>
-                        <input type="range" min="0.05" max="1" step="0.05" value={element.opacity}
-                            onChange={(event) => {
-                                const val = Number(event.target.value);
-                                updateElement(element.id, { opacity: val });
-                                updatePencilSettings({ opacity: val });
-                            }}
-                            className="w-full cursor-pointer accent-neutral-400"
-                        />
-                    </div>
-
-                    <div>
-                        <div className="mb-2 flex items-center justify-between">
-                            <label className={`text-xs font-medium ${isFloating ? "text-white" : "text-gray-400"}`}>Rotation</label>
-                            <div className={`flex items-center gap-1.5 font-mono text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
-                                <span>{element.rotation}°</span>
-                                {element.rotation !== 0 && (
-                                    <button type="button"
-                                        onClick={() => {
-                                            updateElement(element.id, { rotation: 0 });
-                                            updatePencilSettings({ rotation: 0 });
-                                        }}
-                                        className="text-[10px] text-blue-400 hover:underline"
-                                    >
-                                        Reset
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                        <input type="range" min="-360" max="360" step="1" value={element.rotation}
-                            onChange={(event) => {
-                                const val = Number(event.target.value);
-                                updateElement(element.id, { rotation: val });
-                                updatePencilSettings({ rotation: val });
-                            }}
-                            className="w-full cursor-pointer accent-neutral-400"
-                        />
-                    </div>
-                </div>
-            </section>
+            <div className="order-4">
+                <ImageTransformSection
+                    element={{
+                        ...element,
+                        size: element.size ?? 100,
+                    }}
+                    updateElement={(updates) => {
+                        updateElement(element.id, updates);
+                        if (updates.size !== undefined) {
+                            updatePencilSettings({ size: updates.size });
+                        }
+                        if (updates.rotation !== undefined) {
+                            updatePencilSettings({ rotation: updates.rotation });
+                        }
+                        if (updates.opacity !== undefined) {
+                            updatePencilSettings({ opacity: updates.opacity });
+                        }
+                    }}
+                    appearance="neutral"
+                    isFloating={isFloating}
+                />
+            </div>
 
             <section className="order-3 space-y-3">
                 <h3 className="text-sm font-medium text-gray-200">Frame Dimensions</h3>

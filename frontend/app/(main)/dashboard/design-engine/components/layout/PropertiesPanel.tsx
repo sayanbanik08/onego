@@ -320,8 +320,10 @@ export default function PropertiesPanel({
         if (selectedElement?.type === "text") {
             return (
                 <TextProperties
+                    key={selectedElement.id}
                     element={selectedElement as TextElement}
                     updateElement={updateElement as (id: string, u: Partial<TextElement>) => void}
+                    isFloating={isPropertiesFloating}
                 />
             );
         }
