@@ -184,6 +184,7 @@ export default function PropertiesPanel({
                 <EraserProperties
                     eraserSettings={eraserSettings}
                     updateEraserSettings={updateEraserSettings}
+                    isFloating={isPropertiesFloating}
                 />
             );
         }

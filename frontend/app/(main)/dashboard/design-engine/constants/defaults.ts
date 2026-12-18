@@ -36,6 +36,7 @@ export const DEFAULT_PENCIL_SETTINGS: PencilSettings = {
 export const DEFAULT_ERASER_SETTINGS: EraserSettings = {
     size: 30,
     opacity: 1,
+    restorePath: false,
 };
 
 export const DEFAULT_BACKGROUND_SETTINGS: DashboardBackgroundSettings = {

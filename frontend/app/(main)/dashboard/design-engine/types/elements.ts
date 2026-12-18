@@ -207,6 +207,7 @@ export type PencilSettings = {
 export type EraserSettings = {
     size: number;
     opacity: number;
+    restorePath?: boolean;
 };
 
 export type BackgroundType = "solid" | "gradient" | "image";

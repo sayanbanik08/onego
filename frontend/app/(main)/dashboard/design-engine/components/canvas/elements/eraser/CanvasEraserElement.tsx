@@ -3,12 +3,14 @@ import type { EraserSettings } from "../../../../types/elements";
 
 export type CanvasEraserElementProps = {
     isEraserMode: boolean;
+    isEraserArmed: boolean;
     eraserPos: { x: number; y: number } | null;
     eraserSettings: EraserSettings;
 };
 
 export function CanvasEraserElement({
     isEraserMode,
+    isEraserArmed,
     eraserPos,
     eraserSettings,
 }: CanvasEraserElementProps) {
@@ -27,7 +29,11 @@ export function CanvasEraserElement({
                 opacity: Math.max(0.6, eraserSettings.opacity),
             }}
         >
-            <div className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/60" />
+            <div
+                className={`absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                    isEraserArmed ? "bg-green-500" : "bg-black/60"
+                }`}
+            />
         </div>
     );
 }

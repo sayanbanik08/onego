@@ -59,6 +59,7 @@ type DesignCanvasProps = {
     pencilSettings: PencilSettings;
     onAddDrawElement: (element: DrawElement) => void;
     isEraserMode: boolean;
+    eraserSessionKey: number;
     eraserSettings: EraserSettings;
     isFillMode: boolean;
     backgroundSettings?: DashboardBackgroundSettings;
@@ -79,6 +80,7 @@ export default function DesignCanvas({
     pencilSettings,
     onAddDrawElement,
     isEraserMode,
+    eraserSessionKey,
     eraserSettings,
     isFillMode,
     backgroundSettings,
@@ -103,6 +105,9 @@ export default function DesignCanvas({
         null
     );
     const [isErasing, setIsErasing] = useState(false);
+    const [armedEraserSession, setArmedEraserSession] = useState<number | null>(null);
+    const isEraserArmed = armedEraserSession === eraserSessionKey;
+    const liveEraserPointsRef = useRef<{ x: number; y: number }[]>([]);
     const [currentEraserPoints, setCurrentEraserPoints] = useState<
         { x: number; y: number }[] | null
     >(null);
@@ -131,7 +136,7 @@ export default function DesignCanvas({
     const handleEraserPointerDown = (
         event: ReactPointerEvent<HTMLDivElement>
     ) => {
-        if (!isEraserMode || event.button !== 0) return;
+        if (!isEraserMode || !isEraserArmed || event.button !== 0) return;
 
         const rect = designAreaRef.current?.getBoundingClientRect();
         if (!rect) return;
@@ -148,18 +153,34 @@ export default function DesignCanvas({
             const curRect = designAreaRef.current?.getBoundingClientRect();
             if (!curRect) return;
 
-            const curX = Math.max(
-                0,
-                Math.min(curRect.width, moveEvent.clientX - curRect.left)
-            );
-            const curY = Math.max(
-                0,
-                Math.min(curRect.height, moveEvent.clientY - curRect.top)
-            );
+            const nativeEvent = moveEvent as PointerEvent & {
+                getCoalescedEvents?: () => PointerEvent[];
+            };
+            const sampledEvents = nativeEvent.getCoalescedEvents?.() ?? [moveEvent];
 
-            points = [...points, { x: curX, y: curY }];
+            for (const sampledEvent of sampledEvents) {
+                const curX = Math.max(
+                    0,
+                    Math.min(curRect.width, sampledEvent.clientX - curRect.left)
+                );
+                const curY = Math.max(
+                    0,
+                    Math.min(curRect.height, sampledEvent.clientY - curRect.top)
+                );
+                const previousPoint = points[points.length - 1];
+                const distance = Math.hypot(
+                    curX - previousPoint.x,
+                    curY - previousPoint.y
+                );
+
+                if (distance >= 1) {
+                    points = [...points, { x: curX, y: curY }];
+                }
+            }
+
             setCurrentEraserPoints(points);
-            setEraserPos({ x: curX, y: curY });
+            const latestPoint = points[points.length - 1];
+            setEraserPos({ x: latestPoint.x, y: latestPoint.y });
         };
 
         const handlePointerUp = () => {
@@ -228,6 +249,16 @@ export default function DesignCanvas({
                             eraserRadiusLocal
                         )
                     ) {
+                        if (eraserSettings.restorePath) {
+                            const existingPaths = el.eraserPaths || [];
+                            if (existingPaths.length > 0) {
+                                updateElement(el.id, {
+                                    eraserPaths: existingPaths.slice(0, -1),
+                                });
+                            }
+                            return;
+                        }
+
                         const localPathData = pointsToSvgPath(pathPoints);
                         const newEraserPath: EraserPath = {
                             d: localPathData,
@@ -556,6 +587,22 @@ export default function DesignCanvas({
                 {/* EDITABLE DESIGN AREA */}
                 <div
                     ref={designAreaRef}
+                    onDoubleClick={(event) => {
+                        if (!isEraserMode) return;
+                        const rect =
+                            designAreaRef.current?.getBoundingClientRect();
+                        if (rect) {
+                            const point = {
+                                x: Math.max(0, Math.min(rect.width, event.clientX - rect.left)),
+                                y: Math.max(0, Math.min(rect.height, event.clientY - rect.top)),
+                            };
+                            setEraserPos(point);
+                            liveEraserPointsRef.current = [point];
+                        }
+                        setArmedEraserSession((currentSession) =>
+                            currentSession === eraserSessionKey ? null : eraserSessionKey
+                        );
+                    }}
                     onPointerDown={(event) => {
                         if (isEraserMode) {
                             handleEraserPointerDown(event);
@@ -566,6 +613,137 @@ export default function DesignCanvas({
                         }
                     }}
                     onPointerMove={(event) => {
+                        if (isEraserMode && isEraserArmed) {
+                            const rect =
+                                designAreaRef.current?.getBoundingClientRect();
+                            if (rect) {
+                                const curX = Math.max(
+                                    0,
+                                    Math.min(rect.width, event.clientX - rect.left)
+                                );
+                                const curY = Math.max(
+                                    0,
+                                    Math.min(rect.height, event.clientY - rect.top)
+                                );
+                                const previousPoint =
+                                    liveEraserPointsRef.current[
+                                        liveEraserPointsRef.current.length - 1
+                                    ];
+
+                                if (
+                                    !previousPoint ||
+                                    Math.hypot(
+                                        curX - previousPoint.x,
+                                        curY - previousPoint.y
+                                    ) >= 1
+                                ) {
+                                    const segmentPoints = previousPoint
+                                        ? [previousPoint, { x: curX, y: curY }]
+                                        : [{ x: curX, y: curY }];
+                                    liveEraserPointsRef.current = [
+                                        ...liveEraserPointsRef.current,
+                                        { x: curX, y: curY },
+                                    ];
+                                    setEraserPos({ x: curX, y: curY });
+                                    setCurrentEraserPoints(
+                                        liveEraserPointsRef.current
+                                    );
+
+                                    elements.forEach((el) => {
+                                        const {
+                                            width: elW,
+                                            height: elH,
+                                            scale,
+                                            origin,
+                                        } = getElementDimensions(el, {
+                                            width:
+                                                designAreaRef.current?.clientWidth ??
+                                                1200,
+                                            height:
+                                                designAreaRef.current?.clientHeight ??
+                                                1120,
+                                        });
+                                        const eraserRadiusLocal =
+                                            eraserSettings.size / scale / 2;
+                                        const localPoints =
+                                            canvasPointsToElementLocal(
+                                                segmentPoints,
+                                                {
+                                                    x: el.x,
+                                                    y: el.y,
+                                                    width: elW,
+                                                    height: elH,
+                                                    rotation: el.rotation,
+                                                    size: el.size ?? 100,
+                                                },
+                                                origin
+                                            );
+
+                                        if (
+                                            doesStrokeIntersectElement(
+                                                localPoints,
+                                                elW,
+                                                elH,
+                                                eraserRadiusLocal
+                                            )
+                                        ) {
+                                            if (eraserSettings.restorePath) {
+                                                const existingPaths =
+                                                    el.eraserPaths ?? [];
+                                                if (existingPaths.length > 0) {
+                                                    updateElement(el.id, {
+                                                        eraserPaths:
+                                                            existingPaths.slice(
+                                                                0,
+                                                                -1
+                                                            ),
+                                                    });
+                                                }
+                                                return;
+                                            }
+
+                                            const pathPoints =
+                                                el.type === "draw"
+                                                    ? canvasPointsToDrawLocal(
+                                                          segmentPoints,
+                                                          el
+                                                      )
+                                                    : localPoints;
+                                            const intrinsicScale =
+                                                el.type === "draw"
+                                                    ? Math.sqrt(
+                                                          (el.width /
+                                                              (el.pathWidth ??
+                                                                  el.width)) *
+                                                              (el.height /
+                                                                  (el.pathHeight ??
+                                                                      el.height))
+                                                      )
+                                                    : 1;
+                                            const existingPaths =
+                                                el.eraserPaths ?? [];
+                                            updateElement(el.id, {
+                                                eraserPaths: [
+                                                    ...existingPaths,
+                                                    {
+                                                        d: pointsToSvgPath(
+                                                            pathPoints
+                                                        ),
+                                                        strokeWidth:
+                                                            eraserSettings.size /
+                                                            scale /
+                                                            intrinsicScale,
+                                                        opacity:
+                                                            eraserSettings.opacity,
+                                                    },
+                                                ],
+                                            });
+                                        }
+                                    });
+                                }
+                            }
+                        }
+
                         if (isEraserMode && !isErasing) {
                             const rect =
                                 designAreaRef.current?.getBoundingClientRect();
@@ -604,6 +782,7 @@ export default function DesignCanvas({
                     {/* Eraser Cursor Preview (MS Paint rectangular eraser) */}
                     <CanvasEraserElement
                         isEraserMode={isEraserMode}
+                        isEraserArmed={isEraserArmed}
                         eraserPos={eraserPos}
                         eraserSettings={eraserSettings}
                     />

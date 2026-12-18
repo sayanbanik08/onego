@@ -125,6 +125,7 @@ export default function DesignEnginePage() {
         useState<PencilSettings>(DEFAULT_PENCIL_SETTINGS);
 
     const [isEraserMode, setIsEraserMode] = useState(false);
+    const [eraserSessionKey, setEraserSessionKey] = useState(0);
     const [eraserSettings, setEraserSettings] =
         useState<EraserSettings>(DEFAULT_ERASER_SETTINGS);
 
@@ -307,6 +308,7 @@ export default function DesignEnginePage() {
                 setIsDrawMode(false);
                 setIsBackgroundMode(false);
                 setSelectedElementId(null);
+                setEraserSessionKey((key) => key + 1);
             }
             return next;
         });
@@ -904,6 +906,7 @@ export default function DesignEnginePage() {
                         pencilSettings={pencilSettings}
                         onAddDrawElement={addDrawElement}
                         isEraserMode={isEraserMode}
+                        eraserSessionKey={eraserSessionKey}
                         eraserSettings={eraserSettings}
                         isFillMode={isFillMode}
                         backgroundSettings={backgroundSettings}
