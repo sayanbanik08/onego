@@ -4,12 +4,12 @@ import React from "react";
 import type { ButtonShadowPreset } from "../../../types/button";
 
 type ShadowElement = {
-    shadow: ButtonShadowPreset;
-    shadowColor: string;
-    shadowBlur: number;
-    shadowOffsetX: number;
-    shadowOffsetY: number;
-    shadowSpread: number;
+    shadow?: ButtonShadowPreset;
+    shadowColor?: string;
+    shadowBlur?: number;
+    shadowOffsetX?: number;
+    shadowOffsetY?: number;
+    shadowSpread?: number;
 };
 
 type ImageShadowSectionProps<TElement extends ShadowElement> = {
@@ -92,7 +92,7 @@ export default function ImageShadowSection<TElement extends ShadowElement>({
                                 key={preset.value}
                                 type="button"
                                 onClick={() => updateElement({ shadow: preset.value } as Partial<TElement>)}
-                                className={`rounded-lg px-2 py-1.5 text-center text-xs transition ${
+                                className={`px-2 py-1.5 text-center text-xs transition ${
                                     isNeutralAppearance
                                         ? isSelected
                                             ? "bg-neutral-600 text-white font-semibold"

@@ -54,6 +54,7 @@ export function CanvasNavigationElement({
                 top: element.y,
                 width,
                 height,
+                zIndex: 1000,
                 transform: `rotate(${element.rotation}deg) scale(${scale})`,
                 transformOrigin: "top left",
                 opacity: element.opacity,

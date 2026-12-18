@@ -13,10 +13,12 @@ import {
 
 type DrawShapesSectionProps = {
     onAddShape: (shape: DrawShapeType) => void;
+    isFloating?: boolean;
 };
 
 export default function DrawShapesSection({
     onAddShape,
+    isFloating = false,
 }: DrawShapesSectionProps) {
     const [activeCategory, setActiveCategory] = useState<DrawShapeCategory>("lines");
     const shapes = DRAW_SHAPE_OPTIONS.filter(
@@ -24,11 +26,7 @@ export default function DrawShapesSection({
     );
 
     return (
-        <section className="w-full min-w-0 max-w-full space-y-3.5 overflow-hidden rounded-lg border border-gray-800 bg-gray-900/50 p-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Shapes
-            </span>
-
+        <section className={`w-full min-w-0 max-w-full space-y-3.5 overflow-hidden border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
             <div className="flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Shape categories">
                 {DRAW_SHAPE_CATEGORIES.map((category) => {
                     const count = DRAW_SHAPE_OPTIONS.filter(
@@ -41,10 +39,10 @@ export default function DrawShapesSection({
                             role="tab"
                             aria-selected={activeCategory === category.id}
                             onClick={() => setActiveCategory(category.id)}
-                            className={`shrink-0 rounded-md border px-2 py-1.5 text-[10px] transition ${
+                            className={`shrink-0 px-2 py-1.5 text-[10px] transition ${
                                 activeCategory === category.id
-                                    ? "border-blue-500 bg-blue-600/30 font-semibold text-blue-300"
-                                    : "border-gray-800 bg-gray-900 text-gray-400 hover:border-gray-700 hover:text-white"
+                                    ? "border-[0.5px] border-white/30 bg-neutral-800 font-semibold text-white"
+                                    : "border-[0.5px] border-transparent bg-neutral-800 text-gray-400 hover:border-white/30 hover:text-white"
                             }`}
                         >
                             {category.label} {count}
@@ -61,7 +59,7 @@ export default function DrawShapesSection({
                         onClick={() => onAddShape(type)}
                         title={`Add ${label}`}
                         aria-label={`Add ${label}`}
-                        className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md border border-gray-800 bg-gray-950/70 px-1.5 py-1.5 text-[10px] text-gray-300 transition hover:border-blue-500 hover:bg-blue-950/30 hover:text-white"
+                        className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 border-[0.5px] border-transparent bg-neutral-800 px-1.5 py-1.5 text-[10px] text-gray-300 transition hover:border-white/30 hover:text-white"
                     >
                         <svg
                             aria-hidden="true"

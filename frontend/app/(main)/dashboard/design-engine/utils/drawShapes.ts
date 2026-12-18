@@ -508,7 +508,12 @@ export function createDrawShapePath(
             const radius = Math.min(18, width / 5, height / 5);
             return `M ${radius} 0 H ${width - radius} Q ${width} 0 ${width} ${radius} V ${height - radius} Q ${width} ${height} ${width - radius} ${height} H ${radius} Q 0 ${height} 0 ${height - radius} V ${radius} Q 0 0 ${radius} 0 Z`;
         }
-        case "square":
+        case "square": {
+            const side = Math.min(width, height);
+            const x = (width - side) / 2;
+            const y = (height - side) / 2;
+            return `M ${x} ${y} H ${x + side} V ${y + side} H ${x} Z`;
+        }
         case "circle": {
             const diameter = Math.min(width, height);
             const radius = diameter / 2;

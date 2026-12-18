@@ -48,6 +48,8 @@ export type DrawElement = {
     y: number;
     width: number;
     height: number;
+    widthUnit?: "px" | "%";
+    heightUnit?: "px" | "%";
     pathWidth?: number;
     pathHeight?: number;
     pathData: string;

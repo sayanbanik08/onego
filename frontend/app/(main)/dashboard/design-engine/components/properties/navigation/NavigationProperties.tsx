@@ -85,7 +85,7 @@ export default function NavigationProperties({
                                 <div className="mt-0 flex items-center gap-1">
                                     <label
                                         title={`Upload icon for ${link.label}`}
-                                        className="flex h-[38px] w-9 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-dashed border-neutral-400 text-gray-400 transition hover:border-white hover:text-white"
+                                        className="flex h-[38px] w-9 cursor-pointer items-center justify-center overflow-hidden border border-dashed border-neutral-400 text-gray-400 transition hover:border-white hover:text-white"
                                     >
                                         <input
                                             type="file"
@@ -134,7 +134,7 @@ export default function NavigationProperties({
                                     aria-label={`Link ${index + 1} name`}
                                     value={link.label}
                                     onChange={(event) => updateLink(link.id, { label: event.target.value })}
-                                    className="w-full rounded-md border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-sm text-white outline-none focus:border-neutral-300"
+                                    className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-sm text-white outline-none focus:border-neutral-300"
                                 />
                             </label>
                             <button
@@ -156,7 +156,7 @@ export default function NavigationProperties({
                                 onChange={(event) => updateLink(link.id, {
                                     canvasId: event.target.value || undefined,
                                 })}
-                                className="w-full rounded-md border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-xs text-white outline-none focus:border-neutral-300"
+                                className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-xs text-white outline-none focus:border-neutral-300"
                             >
                                 <option value="">External URL</option>
                                 {canvases.map((canvas) => (
@@ -174,7 +174,7 @@ export default function NavigationProperties({
                                         canvasId: undefined,
                                     })}
                                     placeholder="#section or https://example.com"
-                                    className="w-full rounded-md border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-xs text-gray-300 outline-none focus:border-neutral-300"
+                                    className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-xs text-gray-300 outline-none focus:border-neutral-300"
                                 />
                             )}
                         </label>
@@ -191,7 +191,7 @@ export default function NavigationProperties({
                             value={newCanvasName}
                             onChange={(event) => setNewCanvasName(event.target.value)}
                             placeholder={`Canvas ${canvases.length + 1}`}
-                            className="w-full rounded-md border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-sm text-white outline-none focus:border-neutral-300"
+                            className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-sm text-white outline-none focus:border-neutral-300"
                         />
                     </label>
                     <button
@@ -201,7 +201,7 @@ export default function NavigationProperties({
                             onCreateCanvas(newCanvasName.trim());
                             setNewCanvasName("");
                         }}
-                        className="flex w-full items-center justify-center gap-2 rounded-md border border-neutral-500 bg-neutral-800 px-3 py-2 text-sm text-gray-200 transition hover:border-neutral-300 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex w-full items-center justify-center gap-2 border border-neutral-500 bg-neutral-800 px-3 py-2 text-sm text-gray-200 transition hover:border-neutral-300 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <Plus size={16} />
                         Create and link canvas

@@ -101,11 +101,11 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                                         updateElement({ width: Math.max(1, val) } as Partial<TElement>);
                                     }
                                 }}
-                                className={`w-14 rounded border bg-gray-950 px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none ${numberInputBorderClass}`}
+                                className={`w-14 border bg-gray-950 px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none ${numberInputBorderClass}`}
                             />
 
                             {/* Unit Toggle (PX / %) */}
-                            <div className={`flex rounded border p-0.5 ${unitToggleClass}`}>
+                            <div className={`flex border p-0.5 ${unitToggleClass}`}>
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -116,7 +116,7 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                                             } as Partial<TElement>);
                                         }
                                     }}
-                                    className={`px-1.5 py-0.5 text-[10px] rounded ${
+                                    className={`px-1.5 py-0.5 text-[10px] ${
                                         isWidthPx
                                             ? selectedUnitClass
                                             : unselectedUnitClass
@@ -134,7 +134,7 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                                             } as Partial<TElement>);
                                         }
                                     }}
-                                    className={`px-1.5 py-0.5 text-[10px] rounded ${
+                                    className={`px-1.5 py-0.5 text-[10px] ${
                                         !isWidthPx
                                             ? selectedUnitClass
                                             : unselectedUnitClass
@@ -183,11 +183,11 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                                         updateElement({ height: Math.max(1, val) } as Partial<TElement>);
                                     }
                                 }}
-                                className={`w-14 rounded border bg-gray-950 px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none ${numberInputBorderClass}`}
+                                className={`w-14 border bg-gray-950 px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none ${numberInputBorderClass}`}
                             />
 
                             {/* Unit Toggle (PX / %) */}
-                            <div className={`flex rounded border p-0.5 ${unitToggleClass}`}>
+                            <div className={`flex border p-0.5 ${unitToggleClass}`}>
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -198,7 +198,7 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                                             } as Partial<TElement>);
                                         }
                                     }}
-                                    className={`px-1.5 py-0.5 text-[10px] rounded ${
+                                    className={`px-1.5 py-0.5 text-[10px] ${
                                         isHeightPx
                                             ? selectedUnitClass
                                             : unselectedUnitClass
@@ -216,7 +216,7 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                                             } as Partial<TElement>);
                                         }
                                     }}
-                                    className={`px-1.5 py-0.5 text-[10px] rounded ${
+                                    className={`px-1.5 py-0.5 text-[10px] ${
                                         !isHeightPx
                                             ? selectedUnitClass
                                             : unselectedUnitClass

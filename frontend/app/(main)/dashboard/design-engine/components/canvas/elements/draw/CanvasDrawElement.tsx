@@ -141,8 +141,8 @@ export function CanvasDrawElement({
             style={{
                 left: element.x,
                 top: element.y,
-                width: element.width,
-                height: element.height,
+                width: `${element.width}${element.widthUnit ?? "px"}`,
+                height: `${element.height}${element.heightUnit ?? "px"}`,
                 transform: `rotate(${element.rotation}deg) scale(${
                     (element.size ?? 100) / 100
                 })`,
