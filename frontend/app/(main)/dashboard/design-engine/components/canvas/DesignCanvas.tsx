@@ -674,7 +674,9 @@ export default function DesignCanvas({
                                                     width: elW,
                                                     height: elH,
                                                     rotation: el.rotation,
-                                                    size: el.size ?? 100,
+                                                    size: "size" in el
+                                                        ? el.size ?? 100
+                                                        : 100,
                                                 },
                                                 origin
                                             );
