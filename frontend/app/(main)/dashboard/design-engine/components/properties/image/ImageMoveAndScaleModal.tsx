@@ -21,7 +21,7 @@ const FRAME_SHAPES: { id: ImageFrameShape; label: string; icon: React.ReactNode 
     { id: "rounded", label: "Rounded", icon: <RectangleHorizontal size={13} /> },
     { id: "hexagon", label: "Hexagon", icon: <Hexagon size={13} /> },
     { id: "diamond", label: "Diamond", icon: <Gem size={13} /> },
-    { id: "blob", label: "Organic", icon: <span className="text-[12px]">💧</span> },
+    { id: "blob", label: "Blob", icon: <span className="text-[12px]">💧</span> },
 ];
 
 export default function ImageMoveAndScaleModal({
@@ -129,8 +129,8 @@ export default function ImageMoveAndScaleModal({
                     </p>
                 </div>
 
-                {/* Shape Switcher Pills */}
-                <div className="flex flex-wrap items-center justify-center gap-1.5 px-4 pt-1">
+                {/* Shape Switcher */}
+                <div className="grid w-full max-w-md grid-cols-3 gap-1.5 px-4 pt-1">
                     {FRAME_SHAPES.map((shape) => {
                         const isCurrent = selectedShape === shape.id;
                         return (
@@ -138,10 +138,10 @@ export default function ImageMoveAndScaleModal({
                                 key={shape.id}
                                 type="button"
                                 onClick={() => setSelectedShape(shape.id)}
-                                className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs transition ${
+                                className={`flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs transition ${
                                     isCurrent
-                                        ? "bg-blue-600 text-white font-medium shadow-md shadow-blue-500/30"
-                                        : "bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-white border border-zinc-800"
+                                        ? "bg-neutral-600 text-white font-semibold"
+                                        : "bg-neutral-800 text-gray-400 hover:bg-neutral-700 hover:text-white"
                                 }`}
                             >
                                 {shape.icon}

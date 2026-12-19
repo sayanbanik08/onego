@@ -19,6 +19,7 @@ import ImageMoveAndScaleModal from "./ImageMoveAndScaleModal";
 type ImageUploadSectionProps = {
     element: ImageElement;
     updateElement: (updates: Partial<ImageElement>) => void;
+    isFloating?: boolean;
 };
 
 const SAMPLE_PRESET_IMAGES = [
@@ -68,6 +69,7 @@ const FRAME_SHAPES: { id: ImageFrameShape; label: string; icon: React.ReactNode 
 export default function ImageUploadSection({
     element,
     updateElement,
+    isFloating = false,
 }: ImageUploadSectionProps) {
     const [isMoveScaleModalOpen, setIsMoveScaleModalOpen] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -98,18 +100,9 @@ export default function ImageUploadSection({
     };
 
     return (
-        <div className="space-y-3.5 rounded-lg border border-gray-800 bg-gray-900/50 p-3 w-full min-w-0 max-w-full overflow-hidden">
-            <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Custom Image Upload
-                </span>
-                {element.imageUrl && (
-                    <span className="rounded bg-emerald-950/60 px-1.5 py-0.5 text-[10px] text-emerald-400 border border-emerald-800">
-                        Active Image
-                    </span>
-                )}
-            </div>
-
+        <section className="w-full min-w-0 max-w-full space-y-3 overflow-hidden">
+            <h3 className="text-sm font-medium text-gray-200">Custom Image Upload</h3>
+            <div className={`space-y-4 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
             {/* Hidden File Input */}
             <input
                 ref={fileInputRef}
@@ -119,36 +112,52 @@ export default function ImageUploadSection({
                 className="hidden"
             />
 
-            {/* Upload / Replace Button */}
-            <div className="flex items-center gap-2">
+            {/* Upload / Replace Controls */}
+            {element.imageUrl ? (
+                <div className="space-y-2 border border-neutral-700 bg-neutral-950 p-2.5">
+                    <div className="text-xs font-medium text-gray-300">
+                        Image Actions
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                        <div className="flex h-9 items-center justify-center bg-neutral-800 px-1 text-center text-[10px] text-gray-300">
+                            Active Image
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="flex h-9 min-w-0 items-center justify-center gap-1 bg-neutral-800 px-1 text-[10px] font-medium text-gray-300 transition hover:bg-neutral-700 hover:text-white active:scale-[0.99]"
+                        >
+                            <Upload size={13} />
+                            <span className="truncate">Replace Image</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                updateElement({
+                                    imageUrl: "",
+                                    imageCrop: { x: 0, y: 0, scale: 1 },
+                                })
+                            }
+                            className="flex h-9 items-center justify-center bg-red-950/40 text-red-400 transition hover:bg-red-900/60"
+                            title="Remove Image"
+                        >
+                            <Trash2 size={13} />
+                        </button>
+                    </div>
+                </div>
+            ) : (
                 <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-blue-600/80 bg-blue-600/20 px-3 py-2 text-xs font-medium text-blue-300 transition hover:bg-blue-600/30 active:scale-[0.99]"
+                    className="flex h-9 w-full items-center justify-center gap-2 border border-neutral-700 bg-neutral-950 px-3 text-xs font-medium text-gray-300 transition hover:border-white hover:bg-neutral-800 hover:text-white active:scale-[0.99]"
                 >
                     <Upload size={14} />
-                    <span>{element.imageUrl ? "Replace Image" : "Upload Image"}</span>
+                    <span>Upload Image</span>
                 </button>
-
-                {element.imageUrl && (
-                    <button
-                        type="button"
-                        onClick={() =>
-                            updateElement({
-                                imageUrl: "",
-                                imageCrop: { x: 0, y: 0, scale: 1 },
-                            })
-                        }
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-900 bg-red-950/40 text-red-400 hover:bg-red-900/60 transition"
-                        title="Remove Image"
-                    >
-                        <Trash2 size={13} />
-                    </button>
-                )}
-            </div>
+            )}
 
             {/* Frame Shape Selector */}
-            <div className="space-y-1.5 border-t border-gray-800/80 pt-2.5">
+            <div className="space-y-2 border border-neutral-700 bg-neutral-950 p-2.5">
                 <div className="flex items-center justify-between text-xs">
                     <span className="text-gray-300 font-medium">Frame Shape</span>
                     <span className="text-[10px] text-gray-500 capitalize">
@@ -163,10 +172,10 @@ export default function ImageUploadSection({
                                 key={shape.id}
                                 type="button"
                                 onClick={() => updateElement({ frameShape: shape.id })}
-                                className={`flex items-center justify-center gap-1.5 rounded-md border px-2 py-1.5 text-xs transition ${
+                                className={`flex items-center justify-center gap-1.5 border px-2 py-1.5 text-xs transition ${
                                     isSelected
-                                        ? "border-blue-500 bg-blue-600/20 text-white font-medium ring-1 ring-blue-500/40"
-                                        : "border-gray-800 bg-gray-950/70 text-gray-400 hover:border-gray-700 hover:text-white"
+                                        ? "border-white bg-neutral-700 text-white font-medium"
+                                        : "border-neutral-700 bg-neutral-950 text-gray-400 hover:border-white hover:text-white"
                                 }`}
                             >
                                 {shape.icon}
@@ -179,7 +188,7 @@ export default function ImageUploadSection({
 
             {/* Interactive Framing & Crop Section */}
             {element.imageUrl ? (
-                <div className="space-y-2 rounded-lg border border-gray-800 bg-gray-950 p-2.5">
+                <div className="space-y-2 border border-neutral-700 bg-neutral-950 p-2.5">
                     <div className="flex items-center gap-3">
                         {/* Thumbnail preview with current crop and shape */}
                         <div
@@ -202,7 +211,7 @@ export default function ImageUploadSection({
                             />
                         </div>
                         <div className="flex-1 min-w-0">
-                            <div className="text-xs font-medium text-white truncate">
+                            <div className="text-xs font-medium text-gray-300 truncate">
                                 Position & Scale
                             </div>
                             <div className="text-[10px] text-gray-400 mt-0.5">
@@ -216,14 +225,14 @@ export default function ImageUploadSection({
                     <button
                         type="button"
                         onClick={() => setIsMoveScaleModalOpen(true)}
-                        className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-700 bg-gray-800 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:border-gray-600 hover:bg-gray-700 transition active:scale-[0.99]"
+                        className="flex w-full items-center justify-center gap-2 border border-neutral-600 bg-neutral-800 px-3 py-1.5 text-xs font-medium text-white hover:border-white hover:bg-neutral-700 transition active:scale-[0.99]"
                     >
-                        <Crop size={14} className="text-blue-400" />
+                        <Crop size={14} className="text-gray-300" />
                         <span>Adjust / Move & Scale Framing</span>
                     </button>
                 </div>
             ) : (
-                <div className="rounded-lg border border-dashed border-gray-800 p-3 text-center">
+                <div className="space-y-2 border border-neutral-700 bg-neutral-950 p-2.5 text-center">
                     <p className="text-xs text-gray-500">
                         Upload an image from device or choose a preset below.
                     </p>
@@ -231,8 +240,8 @@ export default function ImageUploadSection({
             )}
 
             {/* Sample Preset Images */}
-            <div className="space-y-1.5 pt-1 border-t border-gray-800/80">
-                <div className="flex items-center justify-between text-[11px] text-gray-400">
+            <div className="space-y-2 border border-neutral-700 bg-neutral-950 p-2.5">
+                <div className="flex items-center justify-between text-xs font-medium text-gray-300">
                     <span className="flex items-center gap-1">
                         <Sparkles size={11} className="text-yellow-400" />
                         Or pick a sample preset:
@@ -250,7 +259,7 @@ export default function ImageUploadSection({
                                 });
                                 setIsMoveScaleModalOpen(true);
                             }}
-                            className="group relative h-12 w-full overflow-hidden rounded-md border border-gray-800 hover:border-blue-500 transition"
+                            className="group relative h-12 w-full overflow-hidden border border-neutral-700 hover:border-white transition"
                             title={sample.label}
                         >
                             <img
@@ -259,7 +268,7 @@ export default function ImageUploadSection({
                                 className="h-full w-full object-cover group-hover:scale-105 transition"
                             />
                             {element.imageUrl === sample.url && (
-                                <div className="absolute inset-0 flex items-center justify-center bg-blue-600/50">
+                                <div className="absolute inset-0 flex items-center justify-center bg-neutral-600/60">
                                     <Check size={14} className="text-white" />
                                 </div>
                             )}
@@ -268,6 +277,7 @@ export default function ImageUploadSection({
                 </div>
             </div>
 
+            </div>
             {/* Move & Scale Modal */}
             <ImageMoveAndScaleModal
                 isOpen={isMoveScaleModalOpen}
@@ -277,6 +287,6 @@ export default function ImageUploadSection({
                 onClose={() => setIsMoveScaleModalOpen(false)}
                 onSave={handleSaveCrop}
             />
-        </div>
+        </section>
     );
 }

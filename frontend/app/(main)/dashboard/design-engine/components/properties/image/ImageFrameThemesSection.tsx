@@ -6,6 +6,7 @@ import type { ImageElement, ImageFrameTheme } from "../../../types/image";
 type ImageFrameThemesSectionProps = {
     element: ImageElement;
     updateElement: (updates: Partial<ImageElement>) => void;
+    isFloating?: boolean;
 };
 
 const FRAME_THEMES: {
@@ -93,6 +94,7 @@ const FRAME_THEMES: {
 export default function ImageFrameThemesSection({
     element,
     updateElement,
+    isFloating = false,
 }: ImageFrameThemesSectionProps) {
     const handleSelectTheme = (themeDef: (typeof FRAME_THEMES)[0]) => {
         updateElement({
@@ -104,17 +106,10 @@ export default function ImageFrameThemesSection({
     };
 
     return (
-        <div className="space-y-2.5 rounded-lg border border-gray-800 bg-gray-900/50 p-3 w-full min-w-0 max-w-full overflow-hidden">
-            <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Frame Themes
-                </span>
-                <span className="text-[10px] text-gray-500 capitalize">
-                    Active: {element.theme}
-                </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-1.5">
+        <section className="w-full min-w-0 max-w-full space-y-3 overflow-hidden">
+            <h3 className="text-sm font-medium text-gray-200">Frame Themes</h3>
+            <div className={`space-y-2.5 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+            <div className="grid grid-cols-3 gap-1.5">
                 {FRAME_THEMES.map((theme) => {
                     const isSelected = element.theme === theme.id;
                     return (
@@ -122,24 +117,26 @@ export default function ImageFrameThemesSection({
                             key={theme.id}
                             type="button"
                             onClick={() => handleSelectTheme(theme)}
-                            className={`flex items-center justify-between rounded-lg border p-2 text-left transition ${
+                            title={theme.label}
+                            className={`flex min-w-0 items-center justify-center gap-1 px-2 py-1.5 text-xs transition ${
                                 isSelected
-                                    ? "border-blue-500 bg-blue-600/15 text-white ring-1 ring-blue-500/50"
-                                    : "border-gray-800 bg-gray-950/60 text-gray-400 hover:border-gray-700 hover:text-white"
+                                    ? "bg-neutral-600 font-semibold text-white"
+                                    : "bg-neutral-800 text-gray-400 hover:bg-neutral-700 hover:text-white"
                             }`}
                         >
-                            <span className="text-xs font-medium text-white truncate mr-1">
-                                {theme.label}
-                            </span>
-                            <div
+                            <span
                                 className={`h-4 w-4 shrink-0 rounded-full flex items-center justify-center text-[9px] ${theme.previewBadgeClass}`}
                             >
                                 🖼
-                            </div>
+                            </span>
+                            <span className="min-w-0 truncate text-center">
+                                {theme.label}
+                            </span>
                         </button>
                     );
                 })}
             </div>
-        </div>
+            </div>
+        </section>
     );
 }

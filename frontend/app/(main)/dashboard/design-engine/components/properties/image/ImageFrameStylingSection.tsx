@@ -6,6 +6,7 @@ import type { ImageElement } from "../../../types/image";
 type ImageFrameStylingSectionProps = {
     element: ImageElement;
     updateElement: (updates: Partial<ImageElement>) => void;
+    isFloating?: boolean;
 };
 
 const COLOR_PALETTE = [
@@ -22,7 +23,10 @@ const COLOR_PALETTE = [
 export default function ImageFrameStylingSection({
     element,
     updateElement,
+    isFloating = false,
 }: ImageFrameStylingSectionProps) {
+    const labelColorClass = isFloating ? "text-white" : "text-gray-400";
+
     const getValidHexColor = (colorStr?: string, defaultHex = "#18181b") => {
         if (!colorStr || colorStr === "transparent") return defaultHex;
         if (colorStr.startsWith("#")) {
@@ -33,15 +37,14 @@ export default function ImageFrameStylingSection({
     };
 
     return (
-        <div className="space-y-3.5 rounded-lg border border-gray-800 bg-gray-900/50 p-3 w-full min-w-0 max-w-full overflow-hidden">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Frame Styling
-            </span>
+        <section className="w-full min-w-0 max-w-full space-y-3 overflow-hidden">
+            <h3 className="text-sm font-medium text-gray-200">Frame Styling</h3>
+            <div className={`space-y-3.5 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
 
             {/* ── 1. Frame Color ─────────────────────────────────────────── */}
             <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-300">Frame Color</span>
+                <span className={`text-[11px] ${labelColorClass}`}>Frame Color</span>
                     <div className="flex items-center gap-2">
                         <input
                             type="color"
@@ -49,9 +52,9 @@ export default function ImageFrameStylingSection({
                             onChange={(e) =>
                                 updateElement({ frameColor: e.target.value })
                             }
-                            className="h-7 w-9 cursor-pointer rounded border border-gray-700 bg-gray-900"
+                            className="h-7 w-9 cursor-pointer border border-neutral-600 bg-gray-900"
                         />
-                        <span className="font-mono text-xs text-gray-400 truncate max-w-[70px]">
+                        <span className={`font-mono text-xs ${labelColorClass} truncate max-w-[70px]`}>
                             {element.frameColor}
                         </span>
                     </div>
@@ -67,8 +70,8 @@ export default function ImageFrameStylingSection({
                             style={{ backgroundColor: c }}
                             className={`h-5 w-5 rounded-full border transition ${
                                 element.frameColor === c
-                                    ? "border-blue-400 ring-2 ring-blue-500/50 scale-110"
-                                    : "border-gray-700 hover:scale-105"
+                                    ? "border-white ring-2 ring-neutral-400/50 scale-110"
+                                    : "border-neutral-700 hover:scale-105"
                             }`}
                             title={c}
                         />
@@ -78,23 +81,23 @@ export default function ImageFrameStylingSection({
 
             {/* ── 2. Corner Radius ───────────────────────────────────────── */}
             {element.frameShape === "rounded" && (
-                <div className="space-y-1.5 border-t border-gray-800/80 pt-2.5">
+                <div className="space-y-1.5 pt-5">
                     <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-300">Corner Radius</span>
+                        <span className={`text-[11px] ${labelColorClass}`}>Corner Radius</span>
                         <div className="flex items-center gap-2">
-                            <span className="font-mono text-gray-400">
+                            <span className={`font-mono ${labelColorClass}`}>
                                 {element.borderRadius}
                                 {element.borderRadiusUnit || "px"}
                             </span>
-                            <div className="flex rounded border border-gray-800 bg-gray-950 p-0.5">
+                            <div className="flex border border-neutral-700 bg-gray-950 p-0.5">
                                 <button
                                     type="button"
                                     onClick={() =>
                                         updateElement({ borderRadiusUnit: "px" })
                                     }
-                                    className={`px-1.5 py-0.5 text-[10px] rounded ${
+                                    className={`px-1.5 py-0.5 text-[10px] ${
                                         element.borderRadiusUnit === "px"
-                                            ? "bg-blue-600 text-white font-medium"
+                                            ? "bg-neutral-600 text-white font-medium"
                                             : "text-gray-400 hover:text-white"
                                     }`}
                                 >
@@ -105,9 +108,9 @@ export default function ImageFrameStylingSection({
                                     onClick={() =>
                                         updateElement({ borderRadiusUnit: "%" })
                                     }
-                                    className={`px-1.5 py-0.5 text-[10px] rounded ${
+                                    className={`px-1.5 py-0.5 text-[10px] ${
                                         element.borderRadiusUnit === "%"
-                                            ? "bg-blue-600 text-white font-medium"
+                                            ? "bg-neutral-600 text-white font-medium"
                                             : "text-gray-400 hover:text-white"
                                     }`}
                                 >
@@ -125,57 +128,17 @@ export default function ImageFrameStylingSection({
                         onChange={(e) =>
                             updateElement({ borderRadius: Number(e.target.value) })
                         }
-                        className="w-full cursor-pointer accent-blue-500"
+                        className="w-full cursor-pointer accent-neutral-500"
                     />
                 </div>
             )}
 
             {/* ── 3. Border Styling ────────────────────────────────────────── */}
-            <div className="space-y-2 border-t border-gray-800/80 pt-2.5">
-                <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-300">Border Color</span>
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="color"
-                            value={getValidHexColor(element.borderColor, "#3f3f46")}
-                            onChange={(e) =>
-                                updateElement({ borderColor: e.target.value })
-                            }
-                            className="h-7 w-9 cursor-pointer rounded border border-gray-700 bg-gray-900"
-                        />
-                        <span className="font-mono text-xs text-gray-400 truncate max-w-[70px]">
-                            {element.borderColor}
-                        </span>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                    {/* Border Width */}
-                    <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[11px]">
-                            <span className="text-gray-400">Width</span>
-                            <span className="font-mono text-gray-400">
-                                {element.borderWidth}px
-                            </span>
-                        </div>
-                        <input
-                            type="range"
-                            min={0}
-                            max={16}
-                            step={1}
-                            value={element.borderWidth}
-                            onChange={(e) =>
-                                updateElement({
-                                    borderWidth: Number(e.target.value),
-                                })
-                            }
-                            className="w-full cursor-pointer accent-blue-500"
-                        />
-                    </div>
-
+            <div className="space-y-2 pt-3">
+                <div className="space-y-2">
                     {/* Border Style */}
-                    <div className="space-y-1">
-                        <div className="text-[11px] text-gray-400">Style</div>
+                    <div className="space-y-1.5">
+                        <div className={`text-[11px] ${labelColorClass}`}>Border Style</div>
                         <select
                             value={element.borderStyle}
                             onChange={(e) =>
@@ -183,7 +146,7 @@ export default function ImageFrameStylingSection({
                                     borderStyle: e.target.value as any,
                                 })
                             }
-                            className="w-full rounded border border-gray-700 bg-gray-950 px-2 py-1 text-xs text-white focus:border-blue-500 focus:outline-none"
+                            className="w-full border border-neutral-600 bg-gray-950 px-2 py-1 text-xs text-white focus:border-white focus:outline-none"
                         >
                             <option value="solid">Solid</option>
                             <option value="dashed">Dashed</option>
@@ -191,8 +154,53 @@ export default function ImageFrameStylingSection({
                             <option value="none">None</option>
                         </select>
                     </div>
+
+                    {element.borderStyle !== "none" && (
+                        <>
+                            <div className="flex items-center justify-between">
+                                <span className={`text-[11px] ${labelColorClass}`}>Border Color</span>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="color"
+                                        value={getValidHexColor(element.borderColor, "#3f3f46")}
+                                        onChange={(e) =>
+                                            updateElement({ borderColor: e.target.value })
+                                        }
+                                        className="h-7 w-9 cursor-pointer border border-neutral-600 bg-gray-900"
+                                    />
+                                    <span className={`font-mono text-xs ${labelColorClass} truncate max-w-[70px]`}>
+                                        {element.borderColor}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Border Width */}
+                            <div className="space-y-1">
+                                <div className="flex items-center justify-between text-[11px]">
+                                    <span className={labelColorClass}>Border Width</span>
+                                    <span className={`font-mono ${labelColorClass}`}>
+                                        {element.borderWidth}px
+                                    </span>
+                                </div>
+                                <input
+                                    type="range"
+                                    min={0}
+                                    max={16}
+                                    step={1}
+                                    value={element.borderWidth}
+                                    onChange={(e) =>
+                                        updateElement({
+                                            borderWidth: Number(e.target.value),
+                                        })
+                                    }
+                                    className="w-full cursor-pointer accent-neutral-500"
+                                />
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
-        </div>
+            </div>
+        </section>
     );
 }

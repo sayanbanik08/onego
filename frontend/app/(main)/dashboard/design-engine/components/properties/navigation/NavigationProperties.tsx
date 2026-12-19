@@ -12,6 +12,7 @@ type NavigationPropertiesProps = {
     canvases: CanvasDocument[];
     isFloating: boolean;
     updateElement: (id: string, updates: Partial<NavigationElement>) => void;
+    onDeleteLink: (linkId: string) => void;
     onCreateCanvas: (name: string) => void;
 };
 
@@ -20,6 +21,7 @@ export default function NavigationProperties({
     canvases,
     isFloating,
     updateElement,
+    onDeleteLink,
     onCreateCanvas,
 }: NavigationPropertiesProps) {
     const [newCanvasName, setNewCanvasName] = useState("");
@@ -139,11 +141,12 @@ export default function NavigationProperties({
                             </label>
                             <button
                                 type="button"
-                                onClick={() => updateElement(element.id, {
-                                    links: element.links.filter((item) => item.id !== link.id),
-                                })}
-                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition hover:bg-rose-950 hover:text-rose-300 ${isFloating ? "text-white" : "text-gray-500"}`}
-                                title={`Remove ${link.label || "link"}`}
+                                disabled={element.links.length <= 1}
+                                onClick={() => onDeleteLink(link.id)}
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition hover:bg-rose-950 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-35 ${isFloating ? "text-white" : "text-gray-500"}`}
+                                title={element.links.length <= 1
+                                    ? "At least one navigation link is required"
+                                    : `Remove ${link.label || "link"}`}
                             >
                                 <Trash2 size={15} />
                             </button>
@@ -237,6 +240,8 @@ export default function NavigationProperties({
                 defaultHeight={78}
                 appearance="neutral"
                 isFloating={isFloating}
+                hideDividers
+                showIconSize
             />
             <ImageTransformSection
                 element={element}

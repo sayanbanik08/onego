@@ -61,7 +61,6 @@
 }
 
 .link:hover {
-    transform: rotate(2.2deg);
     background-color: rgba(255, 255, 255, 0.3);
     box-shadow:
         inset 2px 2px 5px -2px rgba(255, 255, 255, 0.4),
@@ -71,7 +70,7 @@
 }
 
 .link:active {
-    transform: scale(0.98);
+    transform: translateY(1px) scale(0.96);
 }
 
 .iconPlaceholder {

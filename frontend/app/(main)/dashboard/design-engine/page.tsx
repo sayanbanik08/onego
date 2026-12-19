@@ -519,6 +519,19 @@ export default function DesignEnginePage() {
             (canvas) => canvas.id !== deletingCanvasId
         );
         const nextCanvas = remainingCanvases[0];
+        const remainingNavigationLinks = current.sharedNavigation?.links.filter(
+            (link) => link.canvasId !== deletingCanvasId
+        );
+        const navigationLinks = current.sharedNavigation
+            ? remainingNavigationLinks?.length
+                ? remainingNavigationLinks
+                : [{
+                    id: crypto.randomUUID(),
+                    label: nextCanvas.name,
+                    href: "",
+                    canvasId: nextCanvas.id,
+                }]
+            : undefined;
         const nextWorkspace: DesignWorkspace = {
             ...current,
             activeCanvasId: nextCanvas.id,
@@ -526,9 +539,7 @@ export default function DesignEnginePage() {
             sharedNavigation: current.sharedNavigation
                 ? {
                     ...current.sharedNavigation,
-                    links: current.sharedNavigation.links.filter(
-                        (link) => link.canvasId !== deletingCanvasId
-                    ),
+                    links: navigationLinks ?? [],
                 }
                 : null,
         };
@@ -544,6 +555,76 @@ export default function DesignEnginePage() {
         router.replace(
             `${DESIGN_ENGINE_PATH}/${encodeURIComponent(nextCanvas.id)}`
         );
+    };
+
+    const deleteNavigationLink = (linkId: string) => {
+        const current = workspaceRef.current;
+        const navigation = current?.sharedNavigation;
+        if (!current || !navigation) return;
+
+        const linkToDelete = navigation.links.find((link) => link.id === linkId);
+        if (!linkToDelete || navigation.links.length <= 1) return;
+
+        const remainingLinks = navigation.links.filter(
+            (link) => link.id !== linkId
+        );
+        const shouldDeleteCanvas =
+            Boolean(linkToDelete.canvasId) &&
+            current.canvases.length > 1;
+        const remainingCanvases = shouldDeleteCanvas
+            ? current.canvases.filter(
+                  (canvas) => canvas.id !== linkToDelete.canvasId
+              )
+            : current.canvases;
+        const deletingActiveCanvas =
+            shouldDeleteCanvas &&
+            current.activeCanvasId === linkToDelete.canvasId;
+        const nextCanvas = deletingActiveCanvas
+            ? remainingCanvases[0]
+            : undefined;
+        const nextActiveCanvas =
+            nextCanvas ??
+            remainingCanvases.find(
+                (canvas) => canvas.id === current.activeCanvasId
+            ) ??
+            remainingCanvases[0];
+        const updatedLinks = shouldDeleteCanvas
+            ? remainingLinks.filter(
+                  (link) => link.canvasId !== linkToDelete.canvasId
+              )
+            : remainingLinks;
+        const navigationLinks = updatedLinks.length
+            ? updatedLinks
+            : [{
+                id: crypto.randomUUID(),
+                label: nextActiveCanvas.name,
+                href: "",
+                canvasId: nextActiveCanvas.id,
+            }];
+        const nextWorkspace: DesignWorkspace = {
+            ...current,
+            activeCanvasId: nextCanvas?.id ?? current.activeCanvasId,
+            canvases: remainingCanvases,
+            sharedNavigation: {
+                ...navigation,
+                links: navigationLinks,
+            },
+        };
+
+        workspaceRef.current = nextWorkspace;
+        setWorkspace(nextWorkspace);
+        setSaveStatus(saveDesignWorkspace(nextWorkspace) ? "saved" : "error");
+
+        if (nextCanvas) {
+            setSelectedElementId(navigation.id);
+            setIsDrawMode(false);
+            setIsFillMode(false);
+            setIsEraserMode(false);
+            setIsBackgroundMode(false);
+            router.replace(
+                `${DESIGN_ENGINE_PATH}/${encodeURIComponent(nextCanvas.id)}`
+            );
+        }
     };
 
     const saveWorkspace = () => {
@@ -893,7 +974,7 @@ export default function DesignEnginePage() {
                 />
 
                 {/* Center Area */}
-                <div className="flex min-w-0 min-h-0 flex-1 flex-col">
+                <div className="relative z-0 isolate flex min-w-0 min-h-0 flex-1 flex-col">
                     {/* Canvas */}
                     <DesignCanvas
                         elements={canvasElements}
@@ -939,6 +1020,7 @@ export default function DesignEnginePage() {
                     updateElement={updateElement}
                     canvases={workspace.canvases}
                     onCreateCanvas={createCanvas}
+                    onDeleteNavigationLink={deleteNavigationLink}
                     isDrawMode={isDrawMode}
                     isFillMode={isFillMode}
                     onToggleFillMode={toggleFillMode}

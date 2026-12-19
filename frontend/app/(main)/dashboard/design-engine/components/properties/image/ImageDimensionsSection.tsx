@@ -18,6 +18,8 @@ type ImageDimensionsSectionProps<TElement extends DimensionsElement> = {
     defaultHeight?: number;
     appearance?: "default" | "neutral";
     isFloating?: boolean;
+    hideDividers?: boolean;
+    showIconSize?: boolean;
 };
 
 export default function ImageDimensionsSection<TElement extends DimensionsElement>({
@@ -27,6 +29,8 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
     defaultHeight = 140,
     appearance = "default",
     isFloating = false,
+    hideDividers = false,
+    showIconSize = false,
 }: ImageDimensionsSectionProps<TElement>) {
     const widthUnit: ImageDimensionUnit = element.widthUnit || "px";
     const heightUnit: ImageDimensionUnit = element.heightUnit || "px";
@@ -161,7 +165,7 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                 </div>
 
                 {/* ── Height ────────────────────────────────────────────────── */}
-                <div className={`space-y-2 border-t pt-2.5 ${
+                <div className={`space-y-2 ${hideDividers ? "" : "border-t pt-2.5"} ${
                     isFloating
                         ? "border-white/60"
                         : isNeutralAppearance
@@ -241,12 +245,12 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                         className={`w-full cursor-pointer ${rangeAccentClass}`}
                     />
                 </div>
-                {isNeutralAppearance && (
-                    <div className={`space-y-2 border-t pt-2.5 ${
+                {isNeutralAppearance && showIconSize && (
+                    <div className={`space-y-2 ${hideDividers ? "" : `border-t pt-2.5 ${
                         isFloating
                             ? "border-white/60"
                             : "border-neutral-700"
-                    }`}>
+                    }`}`}>
                         <div className="flex items-center justify-between text-xs">
                             <span className={isFloating ? "text-white" : "text-gray-400"}>
                                 Icon size

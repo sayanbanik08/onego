@@ -168,7 +168,7 @@ export default function ElementsPanel({
             {!isElementsMinimised && !isElementsFloating && (
                 <aside
                     ref={panelRef}
-                    className="relative h-full w-66 shrink-0 min-h-0 border-r border-neutral-800"
+                    className="relative z-10 h-full w-66 shrink-0 min-h-0 border-r border-neutral-800 bg-black"
                 >
                     <div
                         className={`absolute inset-x-0 top-0 z-20 flex items-center justify-center px-5 py-3 transition-colors duration-200 ${

@@ -4,6 +4,38 @@ import React from "react";
 import type { ImageElement } from "../../../../types/image";
 import { getElementShadow } from "./imageHelpers";
 
+function getDropShadowFilter(boxShadow: string): string | undefined {
+    if (boxShadow === "none") return undefined;
+
+    const layers: string[] = [];
+    let depth = 0;
+    let start = 0;
+
+    for (let index = 0; index < boxShadow.length; index += 1) {
+        const character = boxShadow[index];
+        if (character === "(") depth += 1;
+        if (character === ")") depth -= 1;
+        if (character === "," && depth === 0) {
+            layers.push(boxShadow.slice(start, index).trim());
+            start = index + 1;
+        }
+    }
+    layers.push(boxShadow.slice(start).trim());
+
+    const filters = layers.flatMap((layer) => {
+        const match = layer.match(
+            /^(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?\s+([\d.]+)(?:px)?(?:\s+(-?[\d.]+)(?:px)?)?\s+(.+)$/,
+        );
+        if (!match) return [];
+
+        const [, x, y, blur, spread = "0", color] = match;
+        const blurRadius = Math.max(0, Number(blur) + Number(spread));
+        return [`drop-shadow(${x}px ${y}px ${blurRadius}px ${color})`];
+    });
+
+    return filters.length > 0 ? filters.join(" ") : undefined;
+}
+
 type ImageRendererProps = {
     element: ImageElement;
     isInteractive?: boolean;
@@ -130,7 +162,7 @@ export function ImageRenderer({
             borderStyle === "none" || themeBorderWidth === 0
                 ? "none"
                 : `${themeBorderWidth}px ${borderStyle} ${themeBorderColor}`,
-        boxShadow: combinedShadow === "none" ? undefined : combinedShadow,
+        boxShadow: shapeClipPath || combinedShadow === "none" ? undefined : combinedShadow,
         outline: isDoubleBorder ? `2px solid ${themeBorderColor}88` : undefined,
         outlineOffset: isDoubleBorder ? "3px" : undefined,
         display: "flex",
@@ -178,124 +210,132 @@ export function ImageRenderer({
 
     return (
         <div
-            style={containerStyle}
-            className={`${themeExtraClass} ${
-                element.enableLink && isInteractive
-                    ? "hover:opacity-95 active:scale-[0.98]"
-                    : ""
-            }`}
-            onClick={onImageClick}
+            style={{
+                width: w,
+                height: h,
+                filter: shapeClipPath ? getDropShadowFilter(combinedShadow) : undefined,
+            }}
         >
-            {/* Film strip decorative border sprockets */}
-            {isFilmStrip && (
-                <>
-                    <div className="pointer-events-none absolute left-1 top-0 bottom-0 z-20 flex flex-col justify-between py-1 opacity-70">
-                        {Array.from({ length: 6 }).map((_, i) => (
-                            <div key={i} className="h-2 w-1.5 rounded-sm bg-white/40 mb-1" />
-                        ))}
-                    </div>
-                    <div className="pointer-events-none absolute right-1 top-0 bottom-0 z-20 flex flex-col justify-between py-1 opacity-70">
-                        {Array.from({ length: 6 }).map((_, i) => (
-                            <div key={i} className="h-2 w-1.5 rounded-sm bg-white/40 mb-1" />
-                        ))}
-                    </div>
-                </>
-            )}
-
-            {/* Rustic Wood crossed wooden beams matching the photo */}
-            {isRusticWood && (
-                <>
-                    {/* Left vertical post */}
-                    <div
-                        className="pointer-events-none absolute rounded-[2px]"
-                        style={{
-                            left: 0,
-                            top: -overhang,
-                            bottom: -overhang,
-                            width: beamSize,
-                            zIndex: 10,
-                            boxShadow: "0 2px 6px rgba(0,0,0,0.22), inset 1px 0 2px rgba(255,255,255,0.4), inset -1px 0 2px rgba(0,0,0,0.25)",
-                            ...woodVStyle,
-                        }}
-                    />
-                    {/* Right vertical post */}
-                    <div
-                        className="pointer-events-none absolute rounded-[2px]"
-                        style={{
-                            right: 0,
-                            top: -overhang,
-                            bottom: -overhang,
-                            width: beamSize,
-                            zIndex: 10,
-                            boxShadow: "0 2px 6px rgba(0,0,0,0.22), inset 1px 0 2px rgba(255,255,255,0.4), inset -1px 0 2px rgba(0,0,0,0.25)",
-                            ...woodVStyle,
-                        }}
-                    />
-                    {/* Top horizontal beam (overlaps vertical posts with shadow & subtle arch) */}
-                    <div
-                        className="pointer-events-none absolute rounded-t-[3px] rounded-b-[1px]"
-                        style={{
-                            top: 0,
-                            left: -overhang,
-                            right: -overhang,
-                            height: beamSize,
-                            zIndex: 20,
-                            boxShadow: "0 3px 8px rgba(0,0,0,0.32), inset 0 1px 2px rgba(255,255,255,0.45), inset 0 -1px 2px rgba(0,0,0,0.25)",
-                            ...woodHStyle,
-                        }}
-                    />
-                    {/* Bottom horizontal beam (overlaps vertical posts with shadow) */}
-                    <div
-                        className="pointer-events-none absolute rounded-t-[1px] rounded-b-[3px]"
-                        style={{
-                            bottom: 0,
-                            left: -overhang,
-                            right: -overhang,
-                            height: beamSize,
-                            zIndex: 20,
-                            boxShadow: "0 -2px 6px rgba(0,0,0,0.2), 0 3px 8px rgba(0,0,0,0.32), inset 0 1px 2px rgba(255,255,255,0.45), inset 0 -1px 2px rgba(0,0,0,0.25)",
-                            ...woodHStyle,
-                        }}
-                    />
-                </>
-            )}
-
-            {/* Inner Image Container */}
             <div
-                className={`relative h-full w-full overflow-hidden ${
-                    isPolaroid ? "mb-6 m-2 rounded-sm" : ""
-                } ${isFilmStrip ? "px-4" : ""}`}
-                style={{
-                    margin: isRusticWood ? `${beamSize}px` : undefined,
-                    borderRadius: isPolaroid ? "2px" : isRusticWood ? "1px" : shapeClipPath ? undefined : shapeRadius,
-                    boxShadow: isRusticWood ? "inset 0 2px 6px rgba(0,0,0,0.5)" : undefined,
-                }}
+                style={containerStyle}
+                className={`${themeExtraClass} ${
+                    element.enableLink && isInteractive
+                        ? "hover:opacity-95 active:scale-[0.98]"
+                        : ""
+                }`}
+                onClick={onImageClick}
             >
-                {imageUrl ? (
-                    <img
-                        src={imageUrl}
-                        alt="Canvas Element"
-                        className="pointer-events-none absolute inset-0 h-full w-full object-cover select-none transition-transform duration-75 ease-out"
-                        style={{
-                            transform: `translate(${panX}%, ${panY}%) scale(${scale})`,
-                            transformOrigin: "center center",
-                        }}
-                        draggable={false}
-                    />
-                ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center p-3 text-center text-gray-500">
-                        <span className="text-2xl">🖼</span>
-                        <span className="text-[11px] text-gray-400 mt-1">No Image</span>
+                {/* Film strip decorative border sprockets */}
+                {isFilmStrip && (
+                    <>
+                        <div className="pointer-events-none absolute left-1 top-0 bottom-0 z-20 flex flex-col justify-between py-1 opacity-70">
+                            {Array.from({ length: 6 }).map((_, i) => (
+                                <div key={i} className="h-2 w-1.5 rounded-sm bg-white/40 mb-1" />
+                            ))}
+                        </div>
+                        <div className="pointer-events-none absolute right-1 top-0 bottom-0 z-20 flex flex-col justify-between py-1 opacity-70">
+                            {Array.from({ length: 6 }).map((_, i) => (
+                                <div key={i} className="h-2 w-1.5 rounded-sm bg-white/40 mb-1" />
+                            ))}
+                        </div>
+                    </>
+                )}
+
+                {/* Rustic Wood crossed wooden beams matching the photo */}
+                {isRusticWood && (
+                    <>
+                        {/* Left vertical post */}
+                        <div
+                            className="pointer-events-none absolute rounded-[2px]"
+                            style={{
+                                left: 0,
+                                top: -overhang,
+                                bottom: -overhang,
+                                width: beamSize,
+                                zIndex: 10,
+                            boxShadow: "0 2px 6px rgba(0,0,0,0.22), inset 1px 0 2px rgba(255,255,255,0.4), inset -1px 0 2px rgba(0,0,0,0.25)",
+                                ...woodVStyle,
+                            }}
+                        />
+                        {/* Right vertical post */}
+                        <div
+                            className="pointer-events-none absolute rounded-[2px]"
+                            style={{
+                                right: 0,
+                                top: -overhang,
+                                bottom: -overhang,
+                                width: beamSize,
+                                zIndex: 10,
+                            boxShadow: "0 2px 6px rgba(0,0,0,0.22), inset 1px 0 2px rgba(255,255,255,0.4), inset -1px 0 2px rgba(0,0,0,0.25)",
+                                ...woodVStyle,
+                            }}
+                        />
+                        {/* Top horizontal beam (overlaps vertical posts with shadow & subtle arch) */}
+                        <div
+                            className="pointer-events-none absolute rounded-t-[3px] rounded-b-[1px]"
+                            style={{
+                                top: 0,
+                                left: -overhang,
+                                right: -overhang,
+                                height: beamSize,
+                                zIndex: 20,
+                            boxShadow: "0 3px 8px rgba(0,0,0,0.32), inset 0 1px 2px rgba(255,255,255,0.45), inset 0 -1px 2px rgba(0,0,0,0.25)",
+                                ...woodHStyle,
+                            }}
+                        />
+                        {/* Bottom horizontal beam (overlaps vertical posts with shadow) */}
+                        <div
+                            className="pointer-events-none absolute rounded-t-[1px] rounded-b-[3px]"
+                            style={{
+                                bottom: 0,
+                                left: -overhang,
+                                right: -overhang,
+                                height: beamSize,
+                                zIndex: 20,
+                            boxShadow: "0 -2px 6px rgba(0,0,0,0.2), 0 3px 8px rgba(0,0,0,0.32), inset 0 1px 2px rgba(255,255,255,0.45), inset 0 -1px 2px rgba(0,0,0,0.25)",
+                                ...woodHStyle,
+                            }}
+                        />
+                    </>
+                )}
+
+                {/* Inner Image Container */}
+                <div
+                    className={`relative h-full w-full overflow-hidden ${
+                        isPolaroid ? "mb-6 m-2 rounded-sm" : ""
+                    } ${isFilmStrip ? "px-4" : ""}`}
+                    style={{
+                        margin: isRusticWood ? `${beamSize}px` : undefined,
+                        borderRadius: isPolaroid ? "2px" : isRusticWood ? "1px" : shapeClipPath ? undefined : shapeRadius,
+                        boxShadow: isRusticWood ? "inset 0 2px 6px rgba(0,0,0,0.5)" : undefined,
+                    }}
+                >
+                    {imageUrl ? (
+                        <img
+                            src={imageUrl}
+                            alt="Canvas Element"
+                            className="pointer-events-none absolute inset-0 h-full w-full object-cover select-none transition-transform duration-75 ease-out"
+                            style={{
+                                transform: `translate(${panX}%, ${panY}%) scale(${scale})`,
+                                transformOrigin: "center center",
+                            }}
+                            draggable={false}
+                        />
+                    ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center p-3 text-center text-gray-500">
+                            <span className="text-2xl">🖼</span>
+                            <span className="text-[11px] text-gray-400 mt-1">No Image</span>
+                        </div>
+                    )}
+                </div>
+
+                {/* Polaroid bottom caption strip */}
+                {isPolaroid && (
+                    <div className="absolute bottom-1 w-full text-center pointer-events-none">
+                        <div className="mx-auto h-1 w-10 rounded-full bg-zinc-300/60" />
                     </div>
                 )}
             </div>
-
-            {/* Polaroid bottom caption strip */}
-            {isPolaroid && (
-                <div className="absolute bottom-1 w-full text-center pointer-events-none">
-                    <div className="mx-auto h-1 w-10 rounded-full bg-zinc-300/60" />
-                </div>
-            )}
         </div>
     );
 }

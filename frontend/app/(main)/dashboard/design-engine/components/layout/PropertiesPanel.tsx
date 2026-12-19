@@ -61,6 +61,7 @@ type PropertiesPanelProps = {
     updateElement: (id: string, updates: Partial<CanvasElement>) => void;
     canvases: CanvasDocument[];
     onCreateCanvas: (name: string) => void;
+    onDeleteNavigationLink: (linkId: string) => void;
 
     isDrawMode: boolean;
     isFillMode: boolean;
@@ -92,6 +93,7 @@ export default function PropertiesPanel({
     updateElement,
     canvases,
     onCreateCanvas,
+    onDeleteNavigationLink,
     isDrawMode,
     isFillMode,
     onToggleFillMode,
@@ -267,6 +269,7 @@ export default function PropertiesPanel({
                     canvases={canvases}
                     isFloating={isPropertiesFloating}
                     onCreateCanvas={onCreateCanvas}
+                    onDeleteLink={onDeleteNavigationLink}
                     updateElement={updateElement as (id: string, updates: Partial<NavigationElement>) => void}
                 />
             );
@@ -286,6 +289,7 @@ export default function PropertiesPanel({
                 <ImageProperties
                     selectedElement={selectedElement as ImageElement}
                     updateElement={updateElement as any}
+                    isFloating={isPropertiesFloating}
                 />
             );
         }
@@ -391,7 +395,7 @@ export default function PropertiesPanel({
             {!isPropertiesMinimised && !isPropertiesFloating && (
                 <aside
                     ref={panelRef}
-                    className="relative flex h-full w-72 shrink-0 flex-col border-l border-neutral-600/60 bg-transparent p-5"
+                    className="relative z-10 flex h-full w-72 shrink-0 flex-col border-l border-neutral-600/60 bg-black p-5"
                 >
                     <div
                         className={`absolute inset-x-0 top-0 z-20 flex items-center justify-center px-5 py-3 transition-colors duration-200 ${
