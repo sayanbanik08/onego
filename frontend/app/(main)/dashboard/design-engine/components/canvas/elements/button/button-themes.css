@@ -57,6 +57,8 @@
   position: relative;
   display: inline-block;
   user-select: none;
+  background: transparent;
+  box-shadow: none;
 }
 
 .uiverse-btn-1-wrapper .row {
@@ -66,12 +68,14 @@
   justify-content: center;
   align-items: center;
   position: relative;
+  background: transparent;
 }
 
 .uiverse-btn-1-wrapper .container {
   position: relative;
   width: 200px;
   height: 200px;
+  background: transparent;
 }
 
 .uiverse-btn-1-wrapper .around {
@@ -82,7 +86,6 @@
   align-items: center;
   border-radius: 50%;
   background-image: linear-gradient(0deg, #f5f8fa, #9da4a8);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
 }
 
 .uiverse-btn-1-wrapper .handle {
@@ -302,7 +305,6 @@
   border-radius: 10px;
   border: 2px solid #fafafa;
   background: #252525;
-  box-shadow: 3px 3px #111111, 4px 4px #fafafa;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -311,7 +313,6 @@
   transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 .uiverse-btn-4:active {
-  box-shadow: none !important;
   transform: translate(3px, 3px) !important;
 }
 
@@ -332,21 +333,10 @@
   align-items: center;
   justify-content: center;
   user-select: none;
-  box-shadow:
-    2px 2px 0px hsl(0, 0%, 90%),
-    4px 4px 0px hsl(0, 0%, 80%),
-    6px 6px 0px hsl(0, 0%, 70%),
-    8px 8px 0px hsl(0, 0%, 60%),
-    10px 10px 0px hsl(0, 0%, 50%),
-    12px 12px 0px hsl(0, 0%, 40%),
-    14px 14px 0px hsl(0, 0%, 30%),
-    16px 16px 0px hsl(0, 0%, 20%),
-    18px 18px 0px hsl(0, 0%, 10%);
 }
 .uiverse-btn-5:hover {
   background-color: hsl(0, 0%, 50%) !important;
   color: #ffffff !important;
-  box-shadow: none !important;
 }
 
 
@@ -366,7 +356,6 @@
   padding: 0.6rem 1.5rem;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 15px rgba(54, 83, 248, 0.45);
   user-select: none;
 }
 .uiverse-btn-6 .kinetic-letters-grid {
@@ -426,10 +415,6 @@
   border: none;
   background-color: rgb(151, 95, 255);
   color: #ffffff;
-  box-shadow:
-    0px 10px 10px rgb(210, 187, 253) inset,
-    0px 5px 10px rgba(5, 5, 5, 0.35),
-    0px -10px 10px rgb(124, 54, 255) inset;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -475,7 +460,6 @@
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
   user-select: none;
 }
 .uiverse-btn-8 a {

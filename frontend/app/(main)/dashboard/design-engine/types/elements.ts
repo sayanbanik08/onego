@@ -182,6 +182,26 @@ export type ClockElement = {
     eraserPaths?: EraserPath[];
 };
 
+export type MusicCardElement = {
+    id: string;
+    type: "music-card";
+    serialNumber: number;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    rotation: number;
+    size: number;
+    opacity?: number;
+    shadow?: ButtonShadowPreset;
+    shadowColor?: string;
+    shadowBlur?: number;
+    shadowOffsetX?: number;
+    shadowOffsetY?: number;
+    shadowSpread?: number;
+    eraserPaths?: EraserPath[];
+};
+
 export type CanvasElement =
     | TextElement
     | DrawElement
@@ -195,7 +215,8 @@ export type CanvasElement =
     | FormElement
     | GridElement
     | ProgressElement
-    | NavigationElement;
+    | NavigationElement
+    | MusicCardElement;
 
 export type PencilSettings = {
     strokeWidth: number;
@@ -221,6 +242,14 @@ export type EraserSettings = {
 };
 
 export type BackgroundType = "solid" | "gradient" | "image";
+export type BackgroundMusicPlaybackStatus =
+    | "idle"
+    | "loading"
+    | "playing"
+    | "paused"
+    | "blocked"
+    | "error"
+    | "ended";
 
 export type DashboardBackgroundSettings = {
     type: BackgroundType;
@@ -238,4 +267,33 @@ export type DashboardBackgroundSettings = {
     showGridDots: boolean;
     gridDotsColor: string;
     gridDotsSize: number;
+    backgroundMusicId?: string;
+    backgroundMusicName?: string;
+    backgroundMusicVolume?: number;
+    backgroundMusicLoop?: boolean;
+    backgroundMusicPlaying?: boolean;
+    backgroundMusicCardVisible?: boolean;
+    backgroundMusicCardStyle?: "dark" | "square" | "cd" | "bar";
+    backgroundMusicCardWidth?: number;
+    backgroundMusicCardHeight?: number;
+    backgroundMusicCardCornerRadius?: number;
+    backgroundMusicCardBackgroundVisible?: boolean;
+    backgroundMusicCardBackgroundColor?: string;
+    backgroundMusicCardFontColor?: string;
+    backgroundMusicCardFontFamily?: string;
+    backgroundMusicCardSize?: number;
+    backgroundMusicCardRotation?: number;
+    backgroundMusicCardOpacity?: number;
+    backgroundMusicCardShadow?: ButtonShadowPreset;
+    backgroundMusicCardShadowColor?: string;
+    backgroundMusicCardShadowBlur?: number;
+    backgroundMusicCardShadowOffsetX?: number;
+    backgroundMusicCardShadowOffsetY?: number;
+    backgroundMusicCardShadowSpread?: number;
+    backgroundMusicCoverId?: string;
+    backgroundMusicCoverName?: string;
+    backgroundMusicCardX?: number;
+    backgroundMusicCardY?: number;
+    backgroundMusicCardEraserPaths?: EraserPath[];
+    backgroundMusicCardZIndex?: number;
 };

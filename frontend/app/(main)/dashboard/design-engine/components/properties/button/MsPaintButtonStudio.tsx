@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
     Paintbrush,
     Pencil,
@@ -53,6 +54,7 @@ type MsPaintButtonStudioProps = {
     onApplyShape: (dataUrl: string, width: number, height: number) => void;
     onClearShape: () => void;
     hasExistingShape: boolean;
+    existingShapeDataUrl?: string;
     buttonText: string;
     textColor: string;
     fontFamily: string;
@@ -65,6 +67,7 @@ export default function MsPaintButtonStudio({
     onApplyShape,
     onClearShape,
     hasExistingShape,
+    existingShapeDataUrl,
     buttonText,
     textColor,
     fontFamily,
@@ -72,7 +75,7 @@ export default function MsPaintButtonStudio({
 }: MsPaintButtonStudioProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const [tool, setTool] = useState<MsPaintTool>("pencil");
-    const [primaryColor, setPrimaryColor] = useState<string>("#3b82f6");
+    const [primaryColor, setPrimaryColor] = useState<string>("#ffffff");
     const [strokeWidth, setStrokeWidth] = useState<number>(4);
     const [showTextPreview, setShowTextPreview] = useState<boolean>(true);
 
@@ -93,11 +96,26 @@ export default function MsPaintButtonStudio({
         if (!ctx) return;
 
         ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        // Save initial blank state
-        const initialImg = ctx.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        setHistory([initialImg]);
-        setHistoryStep(0);
-    }, [isOpen]);
+
+        const initializeHistory = () => {
+            const initialImg = ctx.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            setHistory([initialImg]);
+            setHistoryStep(0);
+        };
+
+        if (hasExistingShape && existingShapeDataUrl) {
+            const image = new Image();
+            image.onload = () => {
+                ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+                ctx.drawImage(image, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+                initializeHistory();
+            };
+            image.src = existingShapeDataUrl;
+            return;
+        }
+
+        initializeHistory();
+    }, [isOpen, hasExistingShape, existingShapeDataUrl]);
 
     const saveHistory = () => {
         const canvas = canvasRef.current;
@@ -318,22 +336,22 @@ export default function MsPaintButtonStudio({
         onClose();
     };
 
-    if (!isOpen) return null;
+    if (!isOpen || typeof document === "undefined") return null;
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-            <div className="relative flex flex-col w-full max-w-2xl rounded-xl border border-gray-700 bg-gray-900 shadow-2xl overflow-hidden text-white">
+    return createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+            <div className="relative flex flex-col w-full max-w-2xl overflow-hidden border border-neutral-800 bg-black text-white shadow-2xl">
                 {/* ── Title Bar ── */}
-                <div className="flex items-center justify-between border-b border-gray-800 bg-gradient-to-r from-blue-950 via-gray-900 to-gray-950 px-4 py-2.5">
+                <div className="flex items-center justify-between border-b border-neutral-800 bg-black px-4 py-3">
                     <div className="flex items-center gap-2">
-                        <span className="flex h-7 w-7 items-center justify-center rounded bg-blue-600 text-sm shadow">
-                            🎨
+                        <span className="flex h-8 w-8 items-center justify-center border border-neutral-800 bg-black text-gray-300">
+                            <Paintbrush size={16} />
                         </span>
                         <div>
-                            <h3 className="text-sm font-semibold text-white tracking-wide">
+                            <h3 className="text-sm font-medium text-gray-200">
                                 Paint Studio
                             </h3>
-                            <p className="text-[11px] text-gray-400">
+                            <p className="mt-0.5 text-[11px] text-gray-500">
                                 Draw a custom button shape & convert to interactive button
                             </p>
                         </div>
@@ -341,16 +359,16 @@ export default function MsPaintButtonStudio({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded p-1 text-gray-400 hover:bg-gray-800 hover:text-white transition"
+                        className="rounded-lg p-1.5 text-gray-400 hover:bg-black hover:text-white transition"
                     >
                         <X size={18} />
                     </button>
                 </div>
 
                 {/* ── Tools Ribbon ── */}
-                <div className="flex flex-wrap items-center gap-3 border-b border-gray-800 bg-gray-950/70 p-3">
+                <div className="flex flex-wrap items-center gap-3 border-b border-neutral-800 bg-black p-3">
                     {/* Tools Palette */}
-                    <div className="flex items-center gap-1 rounded-lg border border-gray-800 bg-gray-900 p-1">
+                    <div className="flex items-center gap-1 border border-neutral-800 bg-black p-1.5">
                         <ToolButton
                             active={tool === "pencil"}
                             onClick={() => setTool("pencil")}
@@ -379,17 +397,17 @@ export default function MsPaintButtonStudio({
                     </div>
 
                     {/* Stroke Width */}
-                    <div className="flex items-center gap-1.5 px-2">
+                    <div className="flex items-center gap-1.5 border border-neutral-800 bg-black px-2 py-1.5">
                         <span className="text-[11px] text-gray-400">Brush:</span>
                         {[2, 4, 8, 14].map((w) => (
                             <button
                                 key={w}
                                 type="button"
                                 onClick={() => setStrokeWidth(w)}
-                                className={`flex h-6 w-6 items-center justify-center rounded border text-[10px] font-mono transition ${
+                                className={`flex h-6 w-6 items-center justify-center border text-[10px] font-mono transition ${
                                     strokeWidth === w
-                                        ? "border-blue-500 bg-blue-600/30 text-blue-300"
-                                        : "border-gray-800 bg-gray-900 text-gray-400 hover:border-gray-700"
+                                        ? "border-neutral-600 bg-black text-white"
+                                        : "border-neutral-800 bg-black text-gray-400 hover:border-neutral-700"
                                 }`}
                             >
                                 {w}
@@ -403,7 +421,7 @@ export default function MsPaintButtonStudio({
                             type="button"
                             onClick={handleUndo}
                             disabled={historyStep <= 0}
-                            className="rounded p-1.5 text-gray-400 hover:bg-gray-800 hover:text-white disabled:opacity-30 transition"
+                            className="p-1.5 text-gray-400 hover:bg-black hover:text-white disabled:opacity-30 transition"
                             title="Undo (Ctrl+Z)"
                         >
                             <RotateCcw size={15} />
@@ -412,7 +430,7 @@ export default function MsPaintButtonStudio({
                             type="button"
                             onClick={handleRedo}
                             disabled={historyStep >= history.length - 1}
-                            className="rounded p-1.5 text-gray-400 hover:bg-gray-800 hover:text-white disabled:opacity-30 transition"
+                            className="p-1.5 text-gray-400 hover:bg-black hover:text-white disabled:opacity-30 transition"
                             title="Redo"
                         >
                             <RotateCw size={15} />
@@ -420,7 +438,7 @@ export default function MsPaintButtonStudio({
                         <button
                             type="button"
                             onClick={handleClearCanvas}
-                            className="rounded p-1.5 text-red-400 hover:bg-red-950/40 hover:text-red-300 transition"
+                            className="p-1.5 text-red-400 hover:bg-red-950/40 hover:text-red-300 transition"
                             title="Clear Canvas"
                         >
                             <Trash2 size={15} />
@@ -429,24 +447,17 @@ export default function MsPaintButtonStudio({
                 </div>
 
                 {/* ── Color Palette Swatches ── */}
-                <div className="flex flex-wrap items-center gap-2 border-b border-gray-800 bg-gray-950/40 px-4 py-2">
+                <div className="flex flex-wrap items-center gap-2 border-b border-neutral-800 bg-black px-4 py-2.5">
                     {/* Primary Color Indicator */}
-                    <div className="relative flex items-center gap-2 pr-2 border-r border-gray-800">
+                    <div className="relative flex items-center gap-2 pr-2 border-r border-neutral-800">
                         <div className="text-[10px] text-gray-400">Color:</div>
-                        <div
-                            className="h-6 w-6 rounded border border-gray-600 shadow-inner cursor-pointer"
-                            style={{ backgroundColor: primaryColor }}
-                            onClick={() => {
-                                const el = document.getElementById("paint-color-picker");
-                                if (el) el.click();
-                            }}
-                        />
                         <input
                             id="paint-color-picker"
                             type="color"
                             value={primaryColor}
                             onChange={(e) => setPrimaryColor(e.target.value)}
-                            className="h-0 w-0 overflow-hidden opacity-0 absolute"
+                            title="Choose custom color"
+                            className="h-6 w-8 cursor-pointer border border-neutral-700 bg-black p-0"
                         />
                     </div>
 
@@ -457,10 +468,10 @@ export default function MsPaintButtonStudio({
                                 key={c}
                                 type="button"
                                 onClick={() => setPrimaryColor(c)}
-                                className={`h-5 w-5 rounded-sm border transition-transform hover:scale-110 ${
+                                className={`h-5 w-5 border transition-transform hover:scale-110 ${
                                     primaryColor === c
                                         ? "border-white ring-1 ring-white"
-                                        : "border-gray-800"
+                                        : "border-neutral-800"
                                 }`}
                                 style={{ backgroundColor: c }}
                                 title={c}
@@ -470,9 +481,9 @@ export default function MsPaintButtonStudio({
                 </div>
 
                 {/* ── Canvas Work Area (With Checkered Transparency Grid) ── */}
-                <div className="relative flex flex-col items-center justify-center p-6 bg-neutral-950">
+                <div className="relative flex flex-col items-center justify-center border-b border-neutral-800 bg-black p-5">
                     <div
-                        className="relative rounded-lg border-2 border-dashed border-gray-700 shadow-xl overflow-hidden"
+                        className="relative overflow-hidden rounded-lg border border-neutral-800"
                         style={{
                             backgroundImage: `
                                 linear-gradient(45deg, #18181b 25%, transparent 25%),
@@ -536,7 +547,7 @@ export default function MsPaintButtonStudio({
                 </div>
 
                 {/* ── Studio Footer Actions ── */}
-                <div className="flex items-center justify-between border-t border-gray-800 bg-gray-950 px-4 py-3">
+                <div className="flex items-center justify-between bg-black px-4 py-3">
                     {hasExistingShape ? (
                         <button
                             type="button"
@@ -544,7 +555,7 @@ export default function MsPaintButtonStudio({
                                 onClearShape();
                                 onClose();
                             }}
-                            className="rounded-lg border border-red-800 bg-red-950/40 px-3 py-1.5 text-xs text-red-300 hover:bg-red-900/60 transition"
+                            className="border border-red-800 bg-red-950/40 px-3 py-1.5 text-xs text-red-300 hover:bg-red-900/60 transition"
                         >
                             Remove Custom Shape
                         </button>
@@ -558,14 +569,14 @@ export default function MsPaintButtonStudio({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-lg border border-gray-700 bg-gray-800 px-4 py-2 text-xs font-medium text-gray-300 hover:bg-gray-700 transition"
+                            className="border border-neutral-700 bg-black px-4 py-2 text-xs font-medium text-gray-300 hover:bg-black transition"
                         >
                             Cancel
                         </button>
                         <button
                             type="button"
                             onClick={handleApply}
-                            className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-lg hover:bg-blue-500 active:scale-95 transition"
+                            className="flex items-center gap-1.5 border border-neutral-600 bg-black px-4 py-2 text-xs font-semibold text-white hover:border-neutral-500 hover:bg-black active:scale-95 transition"
                         >
                             <Sparkles size={14} />
                             <span>Apply as Button Shape</span>
@@ -573,7 +584,8 @@ export default function MsPaintButtonStudio({
                     </div>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 
@@ -595,12 +607,12 @@ function ToolButton({
             type="button"
             onClick={onClick}
             title={title}
-            className={`flex h-7 w-7 items-center justify-center rounded transition ${
+            className={`flex h-7 w-7 items-center justify-center border transition ${
                 active
-                    ? "bg-blue-600 text-white shadow-sm"
+                    ? "border-neutral-600 bg-black text-white"
                     : highlight
-                    ? "text-blue-400 hover:bg-gray-800 hover:text-white"
-                    : "text-gray-400 hover:bg-gray-800 hover:text-white"
+                    ? "border-neutral-800 bg-black text-gray-300 hover:border-neutral-700 hover:text-white"
+                    : "border-transparent text-gray-400 hover:border-neutral-800 hover:bg-black hover:text-white"
             }`}
         >
             {icon}

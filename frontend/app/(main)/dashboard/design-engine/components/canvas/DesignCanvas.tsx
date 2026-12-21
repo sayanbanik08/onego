@@ -18,6 +18,7 @@ import {
     CanvasGridElement,
     CanvasProgressElement,
     CanvasNavigationElement,
+    CanvasMusicCardElement,
 } from "./elements";
 
 import type {
@@ -27,6 +28,7 @@ import type {
     EraserSettings,
     EraserPath,
     BackgroundType,
+    BackgroundMusicPlaybackStatus,
     DashboardBackgroundSettings,
 } from "../../types/elements";
 
@@ -63,7 +65,11 @@ type DesignCanvasProps = {
     eraserSettings: EraserSettings;
     isFillMode: boolean;
     backgroundSettings?: DashboardBackgroundSettings;
+    updateBackgroundSettings: (updates: Partial<DashboardBackgroundSettings>) => void;
+    isBackgroundMusicPlaying: boolean;
+    onMusicPlaybackChange: (playing: boolean) => void;
     onSelectBackground?: () => void;
+    onMusicPlaybackStatusChange?: (status: BackgroundMusicPlaybackStatus) => void;
     onFillDashboard: (color: string) => void;
     activeCanvasId: string | null;
     onNavigateCanvas: (canvasId: string) => void;
@@ -84,7 +90,11 @@ export default function DesignCanvas({
     eraserSettings,
     isFillMode,
     backgroundSettings,
+    updateBackgroundSettings,
+    isBackgroundMusicPlaying,
+    onMusicPlaybackChange,
     onSelectBackground,
+    onMusicPlaybackStatusChange,
     onFillDashboard,
     activeCanvasId,
     onNavigateCanvas,
@@ -577,9 +587,13 @@ export default function DesignCanvas({
         <section className="min-h-0 flex-1 basis-0 overflow-y-auto">
             <CanvasBackground
                 backgroundSettings={backgroundSettings}
+                isMusicPlaying={isBackgroundMusicPlaying}
+                onMusicPlaybackChange={onMusicPlaybackChange}
                 isDrawMode={isDrawMode}
                 isEraserMode={isEraserMode}
                 onSelectBackground={onSelectBackground}
+                onMusicPlaybackStatusChange={onMusicPlaybackStatusChange}
+                updateBackgroundSettings={updateBackgroundSettings}
             >
                 {/* Demo Fixed Dashboard Header */}
                 <DemoDashboardHeader />
@@ -806,6 +820,25 @@ export default function DesignCanvas({
 
                     {elements.map((element) => {
                         const isSelected = selectedElementId === element.id;
+
+                        if (element.type === "music-card") {
+                            return (
+                                <CanvasMusicCardElement
+                                    key={element.id}
+                                    element={element}
+                                    isSelected={isSelected}
+                                    isEraserMode={isEraserMode}
+                                    isErasing={isErasing}
+                                    currentEraserPoints={currentEraserPoints}
+                                    eraserSettings={eraserSettings}
+                                    canvasRef={designAreaRef}
+                                    backgroundSettings={backgroundSettings}
+                                    updateBackgroundSettings={updateBackgroundSettings}
+                                    handlePointerDown={handlePointerDown}
+                                    deleteElement={deleteElement}
+                                />
+                            );
+                        }
 
                         // ── Text Element ──
                                                 if (element.type === "form") {

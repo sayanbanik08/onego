@@ -20,6 +20,10 @@ type ImageDimensionsSectionProps<TElement extends DimensionsElement> = {
     isFloating?: boolean;
     hideDividers?: boolean;
     showIconSize?: boolean;
+    fontSize?: number;
+    onFontSizeChange?: (fontSize: number) => void;
+    showButtonText?: boolean;
+    onShowButtonTextChange?: (showButtonText: boolean) => void;
 };
 
 export default function ImageDimensionsSection<TElement extends DimensionsElement>({
@@ -31,6 +35,10 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
     isFloating = false,
     hideDividers = false,
     showIconSize = false,
+    fontSize,
+    onFontSizeChange,
+    showButtonText,
+    onShowButtonTextChange,
 }: ImageDimensionsSectionProps<TElement>) {
     const widthUnit: ImageDimensionUnit = element.widthUnit || "px";
     const heightUnit: ImageDimensionUnit = element.heightUnit || "px";
@@ -82,6 +90,34 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                         : "space-y-3.5"
                 }
             >
+                {fontSize !== undefined &&
+                    onFontSizeChange &&
+                    showButtonText !== undefined &&
+                    onShowButtonTextChange && (
+                        <div className="flex items-center justify-between">
+                            <span className={isFloating ? "text-xs text-white" : "text-xs text-gray-400"}>
+                                Button Text
+                            </span>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={showButtonText}
+                                onClick={() => onShowButtonTextChange(!showButtonText)}
+                                className={`relative h-5 w-12 rounded-full border transition ${
+                                    showButtonText
+                                        ? "border-neutral-400 bg-neutral-600"
+                                        : "border-neutral-700 bg-neutral-950"
+                                }`}
+                            >
+                                <span
+                                    className={`absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white transition ${
+                                        showButtonText ? "left-[30px]" : "left-0.5"
+                                    }`}
+                                />
+                            </button>
+                        </div>
+                    )}
+
                 {!isNeutralAppearance && (
                     <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
                         Frame Dimensions
@@ -245,6 +281,39 @@ export default function ImageDimensionsSection<TElement extends DimensionsElemen
                         className={`w-full cursor-pointer ${rangeAccentClass}`}
                     />
                 </div>
+                {fontSize !== undefined && onFontSizeChange && (
+                    <div className="space-y-2">
+                        {showButtonText !== false && (
+                            <>
+                        <div className="mt-3 flex items-center justify-between text-xs">
+                            <span className={isFloating ? "text-white" : "text-gray-400"}>Font Size</span>
+                            <input
+                                type="number"
+                                min={8}
+                                max={72}
+                                value={fontSize}
+                                onChange={(e) => {
+                                    const val = Number(e.target.value);
+                                    if (val >= 8 && val <= 72) {
+                                        onFontSizeChange(val);
+                                    }
+                                }}
+                                className="w-14 border border-neutral-500 bg-neutral-950 px-1.5 py-0.5 text-right font-mono text-xs text-white outline-none focus:border-neutral-300"
+                            />
+                        </div>
+                        <input
+                            type="range"
+                            min={8}
+                            max={72}
+                            step={1}
+                            value={fontSize}
+                            onChange={(e) => onFontSizeChange(Number(e.target.value))}
+                            className={`w-full cursor-pointer ${rangeAccentClass}`}
+                        />
+                            </>
+                        )}
+                    </div>
+                )}
                 {isNeutralAppearance && showIconSize && (
                     <div className={`space-y-2 ${hideDividers ? "" : `border-t pt-2.5 ${
                         isFloating

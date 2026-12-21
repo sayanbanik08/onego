@@ -52,6 +52,15 @@ export function CanvasButtonElement({
     const btnW = dimensions.width;
     const btnH = dimensions.height;
     const scale = (button.size ?? 100) / 100;
+    const drawnShape = button.drawnShape?.hasDrawnShape
+        ? button.drawnShape
+        : null;
+    const drawnWidth = drawnShape
+        ? `${drawnShape.width}${drawnShape.widthUnit ?? "px"}`
+        : undefined;
+    const drawnHeight = drawnShape
+        ? `${drawnShape.height}${drawnShape.heightUnit ?? "px"}`
+        : undefined;
 
     // ── Live Eraser Stroke in local coords ─────────────────────────────
     const liveEraserPath =
@@ -125,6 +134,8 @@ export function CanvasButtonElement({
                 pointerEvents: isEraserMode ? "none" : "auto",
                 opacity: button.opacity !== undefined ? button.opacity : 1,
                 backgroundColor: "transparent",
+                width: drawnWidth ?? (button.width !== undefined ? `${btnW}px` : undefined),
+                height: drawnHeight ?? (button.height !== undefined ? `${btnH}px` : undefined),
                 mask: hasEraserMask ? `url(#eraser-mask-${button.id})` : undefined,
                 WebkitMask: hasEraserMask
                     ? `url(#eraser-mask-${button.id})`

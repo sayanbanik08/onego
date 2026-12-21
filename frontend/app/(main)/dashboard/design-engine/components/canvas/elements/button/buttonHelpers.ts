@@ -6,10 +6,7 @@ export function getButtonShadow(element: ButtonElement): string {
     if (element.shadow === "md") return "0 6px 16px rgba(0, 0, 0, 0.35)";
     if (element.shadow === "lg") return "0 12px 28px rgba(0, 0, 0, 0.45)";
     if (element.shadow === "xl") return "0 20px 48px rgba(0, 0, 0, 0.55)";
-    if (element.shadow === "neon") {
-        const glow = element.textColor || element.borderColor || "#3b82f6";
-        return `0 0 16px ${glow}aa, 0 0 32px ${glow}55`;
-    }
+    if (element.shadow === "neon") return "0 0 3px rgba(59, 130, 246, 0.33), 0 0 6px rgba(59, 130, 246, 0.20)";
     if (element.shadow === "3d-offset") {
         return "4px 4px 0px rgba(0, 0, 0, 0.85)";
     }

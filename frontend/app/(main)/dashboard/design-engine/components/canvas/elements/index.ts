@@ -13,3 +13,4 @@ export { CanvasGridElement } from "./grid";
 export { CanvasProgressElement } from "./progress";
 export { CanvasDashboardBackground } from "./dashboard-background";
 export { CanvasNavigationElement } from "./navigation";
+export { CanvasMusicCardElement } from "./music-card/CanvasMusicCardElement";

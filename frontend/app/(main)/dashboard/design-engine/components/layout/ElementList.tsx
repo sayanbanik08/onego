@@ -67,6 +67,25 @@ export default function ElementList({
             ? "[&>button]:border-[0.5px] [&>button]:border-white/60 [&>button]:text-black [&>button:hover]:text-white [&>button[aria-pressed=true]]:text-white [&>button[data-active=true]]:text-white [&>button]:transition-colors"
             : ""}`}>
 
+            {/* Dashboard Background */}
+            <button
+                type="button"
+                onClick={onSelectBackground}
+                aria-pressed={isBackgroundMode}
+                className={`flex w-full items-center gap-3 border px-4 py-3 text-left text-sm transition ${
+                    isBackgroundMode
+                        ? "border-neutral-800 bg-neutral-900 text-gray-300"
+                        : "border-neutral-800 text-gray-300 hover:border-neutral-800 hover:bg-neutral-900"
+                }`}
+            >
+                <span
+                        className="flex h-7 w-7 items-center justify-center rounded-md bg-neutral-800 font-semibold text-white"
+                >
+                    <Palette size={17} />
+                </span>
+                <span className="flex-1">Dashboard Background</span>
+            </button>
+
             {/* Navigation */}
             <button
                 type="button"
@@ -188,25 +207,6 @@ export default function ElementList({
                     <Star size={17} />
                 </span>
                 <span className="flex-1">Icon</span>
-            </button>
-
-            {/* Dashboard Background */}
-            <button
-                type="button"
-                onClick={onSelectBackground}
-                aria-pressed={isBackgroundMode}
-                className={`flex w-full items-center gap-3 border px-4 py-3 text-left text-sm transition ${
-                    isBackgroundMode
-                        ? "border-neutral-800 bg-neutral-900 text-gray-300"
-                        : "border-neutral-800 text-gray-300 hover:border-neutral-800 hover:bg-neutral-900"
-                }`}
-            >
-                <span
-                        className="flex h-7 w-7 items-center justify-center rounded-md bg-neutral-800 font-semibold text-white"
-                >
-                    <Palette size={17} />
-                </span>
-                <span className="flex-1">Dashboard Background</span>
             </button>
 
             {/* Grid */}

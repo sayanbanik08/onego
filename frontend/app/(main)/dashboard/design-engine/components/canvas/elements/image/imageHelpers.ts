@@ -11,34 +11,73 @@ type ShadowStyleElement = {
     accentColor?: string;
 };
 
-export function getElementShadow(element: ShadowStyleElement): string {
-    if (element.shadow === "none") return "none";
-    if (element.shadow === "sm") return "0 2px 6px rgba(0, 0, 0, 0.25)";
-    if (element.shadow === "md") return "0 6px 16px rgba(0, 0, 0, 0.35)";
-    if (element.shadow === "lg") return "0 12px 28px rgba(0, 0, 0, 0.45)";
-    if (element.shadow === "xl") return "0 20px 48px rgba(0, 0, 0, 0.55)";
+type ShadowLayer = {
+    x: number;
+    y: number;
+    blur: number;
+    spread: number;
+    color: string;
+};
+
+function getElementShadowLayers(element: ShadowStyleElement): ShadowLayer[] {
+    if (element.shadow === "none" || !element.shadow) return [];
+    if (element.shadow === "sm") {
+        return [{ x: 0, y: 2, blur: 6, spread: 0, color: "rgba(0, 0, 0, 0.25)" }];
+    }
+    if (element.shadow === "md") {
+        return [{ x: 0, y: 6, blur: 16, spread: 0, color: "rgba(0, 0, 0, 0.35)" }];
+    }
+    if (element.shadow === "lg") {
+        return [{ x: 0, y: 12, blur: 28, spread: 0, color: "rgba(0, 0, 0, 0.45)" }];
+    }
+    if (element.shadow === "xl") {
+        return [{ x: 0, y: 20, blur: 48, spread: 0, color: "rgba(0, 0, 0, 0.55)" }];
+    }
     if (element.shadow === "neon") {
         const glow = element.borderColor || element.accentColor || "#3b82f6";
-        return `0 0 16px ${glow}aa, 0 0 32px ${glow}55`;
+        return [
+            { x: 0, y: 0, blur: 16, spread: 0, color: `${glow}aa` },
+            { x: 0, y: 0, blur: 32, spread: 0, color: `${glow}55` },
+        ];
     }
     if (element.shadow === "3d-offset") {
-        return "4px 4px 0px rgba(0, 0, 0, 0.85)";
+        return [{ x: 4, y: 4, blur: 0, spread: 0, color: "rgba(0, 0, 0, 0.85)" }];
     }
     if (element.shadow === "layered-steps") {
-        return [
-            "2px 2px 0px rgba(255, 255, 255, 0.9)",
-            "4px 4px 0px rgba(255, 255, 255, 0.75)",
-            "6px 6px 0px rgba(255, 255, 255, 0.6)",
-            "8px 8px 0px rgba(255, 255, 255, 0.45)",
-            "10px 10px 0px rgba(255, 255, 255, 0.3)",
-            "12px 12px 0px rgba(255, 255, 255, 0.2)",
-            "14px 14px 0px rgba(255, 255, 255, 0.1)",
-        ].join(", ");
+        return [0.9, 0.75, 0.6, 0.45, 0.3, 0.2, 0.1].map((opacity, index) => ({
+            x: (index + 1) * 2,
+            y: (index + 1) * 2,
+            blur: 0,
+            spread: 0,
+            color: `rgba(255, 255, 255, ${opacity})`,
+        }));
     }
     if (element.shadow === "custom") {
-        return `${element.shadowOffsetX ?? 0}px ${element.shadowOffsetY ?? 4}px ${element.shadowBlur ?? 12}px ${element.shadowSpread ?? 0}px ${element.shadowColor ?? "rgba(0,0,0,0.35)"}`;
+        return [{
+            x: element.shadowOffsetX ?? 0,
+            y: element.shadowOffsetY ?? 4,
+            blur: element.shadowBlur ?? 12,
+            spread: element.shadowSpread ?? 0,
+            color: element.shadowColor ?? "rgba(0,0,0,0.35)",
+        }];
     }
-    return "none";
+    return [];
+}
+
+export function getElementShadow(element: ShadowStyleElement): string {
+    const layers = getElementShadowLayers(element);
+    if (layers.length === 0) return "none";
+    return layers
+        .map(({ x, y, blur, spread, color }) => `${x}px ${y}px ${blur}px ${spread}px ${color}`)
+        .join(", ");
+}
+
+export function getElementDropShadow(element: ShadowStyleElement): string {
+    const layers = getElementShadowLayers(element);
+    if (layers.length === 0) return "none";
+    return layers
+        .map(({ x, y, blur, color }) => `drop-shadow(${x}px ${y}px ${blur}px ${color})`)
+        .join(" ");
 }
 
 export function getElementTextShadow(element: ShadowStyleElement): string {

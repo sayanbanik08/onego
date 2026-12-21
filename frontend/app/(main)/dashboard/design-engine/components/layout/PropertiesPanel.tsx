@@ -34,6 +34,7 @@ import type {
     PencilSettings,
     EraserSettings,
     DashboardBackgroundSettings,
+    BackgroundMusicPlaybackStatus,
 } from "../../types/elements";
 
 // ── Sub-panel imports ─────────────────────────────────────────────────────────
@@ -76,6 +77,7 @@ type PropertiesPanelProps = {
     isBackgroundMode?: boolean;
     backgroundSettings?: DashboardBackgroundSettings;
     updateBackgroundSettings?: (updates: Partial<DashboardBackgroundSettings>) => void;
+    backgroundMusicPlaybackStatus?: BackgroundMusicPlaybackStatus;
 };
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -107,6 +109,7 @@ export default function PropertiesPanel({
     isBackgroundMode = false,
     backgroundSettings,
     updateBackgroundSettings = () => {},
+    backgroundMusicPlaybackStatus = "idle",
 }: PropertiesPanelProps) {
     const panelRef = useRef<HTMLElement | null>(null);
     const [isPropertiesScrolled, setIsPropertiesScrolled] = useState(false);
@@ -177,6 +180,8 @@ export default function PropertiesPanel({
                 <BackgroundProperties
                     backgroundSettings={backgroundSettings}
                     updateBackgroundSettings={updateBackgroundSettings}
+                    isFloating={isPropertiesFloating}
+                    musicPlaybackStatus={backgroundMusicPlaybackStatus}
                 />
             );
         }
@@ -258,6 +263,7 @@ export default function PropertiesPanel({
                 <ButtonProperties
                     selectedElement={selectedElement as ButtonElement}
                     updateElement={updateElement as any}
+                    isFloating={isPropertiesFloating}
                 />
             );
         }

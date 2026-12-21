@@ -50,6 +50,9 @@ export type ButtonDrawnShape = {
     width: number;
     height: number;
     hasDrawnShape: boolean;
+    widthUnit?: "px" | "%";
+    heightUnit?: "px" | "%";
+    showButtonText?: boolean;
 };
 
 export type ButtonElement = {
@@ -81,6 +84,10 @@ export type ButtonElement = {
     // 6. Padding (X / Y)
     paddingX: number;
     paddingY: number;
+
+    // Optional fixed frame dimensions; unset values retain theme-based sizing.
+    width?: number;
+    height?: number;
 
     // 7. Button Background
     bgColor: string;

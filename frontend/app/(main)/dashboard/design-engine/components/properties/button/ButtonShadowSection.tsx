@@ -6,6 +6,7 @@ import type { ButtonElement, ButtonShadowPreset } from "../../../types/button";
 type ButtonShadowSectionProps = {
     element: ButtonElement;
     updateElement: (updates: Partial<ButtonElement>) => void;
+    isFloating?: boolean;
 };
 
 const SHADOW_PRESETS: { label: string; value: ButtonShadowPreset }[] = [
@@ -23,14 +24,14 @@ const SHADOW_PRESETS: { label: string; value: ButtonShadowPreset }[] = [
 export default function ButtonShadowSection({
     element,
     updateElement,
+    isFloating = false,
 }: ButtonShadowSectionProps) {
     const isCustom = element.shadow === "custom";
 
     return (
-        <div className="space-y-3 rounded-lg border border-gray-800 bg-gray-900/50 p-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Shadow Effects
-            </span>
+        <section className="space-y-3">
+            <h3 className="text-sm font-medium text-gray-200">Shadow Effects</h3>
+            <div className={`space-y-3 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
 
             {/* Presets Grid */}
             <div className="grid grid-cols-3 gap-1.5">
@@ -41,10 +42,10 @@ export default function ButtonShadowSection({
                             key={preset.value}
                             type="button"
                             onClick={() => updateElement({ shadow: preset.value })}
-                            className={`rounded-lg border px-2 py-1.5 text-center text-xs transition ${
+                            className={`border px-2 py-1.5 text-center text-xs transition ${
                                 isSelected
-                                    ? "border-blue-500 bg-blue-600/30 text-blue-300 font-semibold"
-                                    : "border-gray-800 bg-gray-900 text-gray-400 hover:border-gray-700 hover:text-white"
+                                    ? "border-white bg-neutral-600 text-white font-semibold"
+                                    : "border-neutral-700 bg-neutral-950 text-gray-400 hover:border-white hover:text-white"
                             }`}
                         >
                             {preset.label}
@@ -55,10 +56,10 @@ export default function ButtonShadowSection({
 
             {/* Custom Shadow Sliders */}
             {isCustom && (
-                <div className="space-y-2.5 pt-2 border-t border-gray-800/80">
+                <div className="space-y-2.5 pt-2 border-t border-neutral-700">
                     {/* Shadow Color */}
                     <div className="flex items-center justify-between">
-                        <span className="text-xs text-gray-300">Shadow Color</span>
+                        <span className={isFloating ? "text-xs text-white" : "text-xs text-gray-400"}>Shadow Color</span>
                         <div className="flex items-center gap-2">
                             <input
                                 type="color"
@@ -70,9 +71,9 @@ export default function ButtonShadowSection({
                                 onChange={(e) =>
                                     updateElement({ shadowColor: e.target.value })
                                 }
-                                className="h-7 w-9 cursor-pointer rounded border border-gray-700 bg-gray-900"
+                                className="h-7 w-9 cursor-pointer border border-neutral-500 bg-gray-900"
                             />
-                            <span className="font-mono text-xs text-gray-400">
+                            <span className={`font-mono text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
                                 {element.shadowColor}
                             </span>
                         </div>
@@ -81,8 +82,8 @@ export default function ButtonShadowSection({
                     {/* X Offset */}
                     <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                            <span className="text-gray-300">Offset X</span>
-                            <span className="font-mono text-gray-400">
+                            <span className={isFloating ? "text-white" : "text-gray-400"}>Offset X</span>
+                            <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                                 {element.shadowOffsetX}px
                             </span>
                         </div>
@@ -97,15 +98,15 @@ export default function ButtonShadowSection({
                                     shadowOffsetX: Number(e.target.value),
                                 })
                             }
-                            className="w-full cursor-pointer accent-blue-500"
+                            className="w-full cursor-pointer accent-neutral-400"
                         />
                     </div>
 
                     {/* Y Offset */}
                     <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                            <span className="text-gray-300">Offset Y</span>
-                            <span className="font-mono text-gray-400">
+                            <span className={isFloating ? "text-white" : "text-gray-400"}>Offset Y</span>
+                            <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                                 {element.shadowOffsetY}px
                             </span>
                         </div>
@@ -120,15 +121,15 @@ export default function ButtonShadowSection({
                                     shadowOffsetY: Number(e.target.value),
                                 })
                             }
-                            className="w-full cursor-pointer accent-blue-500"
+                            className="w-full cursor-pointer accent-neutral-400"
                         />
                     </div>
 
                     {/* Blur */}
                     <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                            <span className="text-gray-300">Blur</span>
-                            <span className="font-mono text-gray-400">
+                            <span className={isFloating ? "text-white" : "text-gray-400"}>Blur</span>
+                            <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                                 {element.shadowBlur}px
                             </span>
                         </div>
@@ -143,15 +144,15 @@ export default function ButtonShadowSection({
                                     shadowBlur: Number(e.target.value),
                                 })
                             }
-                            className="w-full cursor-pointer accent-blue-500"
+                            className="w-full cursor-pointer accent-neutral-400"
                         />
                     </div>
 
                     {/* Spread */}
                     <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                            <span className="text-gray-300">Spread</span>
-                            <span className="font-mono text-gray-400">
+                            <span className={isFloating ? "text-white" : "text-gray-400"}>Spread</span>
+                            <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                                 {element.shadowSpread}px
                             </span>
                         </div>
@@ -166,11 +167,12 @@ export default function ButtonShadowSection({
                                     shadowSpread: Number(e.target.value),
                                 })
                             }
-                            className="w-full cursor-pointer accent-blue-500"
+                            className="w-full cursor-pointer accent-neutral-400"
                         />
                     </div>
                 </div>
             )}
-        </div>
+            </div>
+        </section>
     );
 }

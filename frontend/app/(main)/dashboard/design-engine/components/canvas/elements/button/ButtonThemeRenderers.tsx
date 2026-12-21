@@ -30,10 +30,50 @@ export default function ButtonThemeRenderer({
     const text = element.text || "Button";
     const customRadius = getButtonRadius(element);
     const customShadow = getButtonShadow(element);
+    const button5BaseShadow = [
+        "2px 2px 0px hsl(0, 0%, 90%)",
+        "4px 4px 0px hsl(0, 0%, 80%)",
+        "6px 6px 0px hsl(0, 0%, 70%)",
+        "8px 8px 0px hsl(0, 0%, 60%)",
+        "10px 10px 0px hsl(0, 0%, 50%)",
+        "12px 12px 0px hsl(0, 0%, 40%)",
+        "14px 14px 0px hsl(0, 0%, 30%)",
+        "16px 16px 0px hsl(0, 0%, 20%)",
+        "18px 18px 0px hsl(0, 0%, 10%)",
+    ].join(", ");
+    const button5Shadow =
+        customShadow !== "none"
+            ? `${button5BaseShadow}, ${customShadow}`
+            : button5BaseShadow;
 
     const paddingX = element.paddingX ?? 24;
     const paddingY = element.paddingY ?? 12;
     const paddingStyle = `${paddingY}px ${paddingX}px`;
+    const hasFrameDimensions =
+        element.width !== undefined || element.height !== undefined;
+    const frameSizeStyle: React.CSSProperties = hasFrameDimensions
+        ? {
+              boxSizing: "border-box",
+              transitionProperty:
+                  "color, background-color, border-color, box-shadow, transform, opacity, filter",
+              ...(element.width !== undefined
+                  ? { width: `${element.width}px`, minWidth: 0 }
+                  : {}),
+              ...(element.height !== undefined
+                  ? { height: `${element.height}px`, minHeight: 0 }
+                  : {}),
+          }
+        : {};
+    const frameContentSizeStyle: React.CSSProperties = hasFrameDimensions
+        ? {
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxSizing: "border-box",
+              ...(element.width !== undefined ? { width: "100%" } : {}),
+              ...(element.height !== undefined ? { height: "100%" } : {}),
+          }
+        : {};
 
     // ── Background Image Styles (Applied across all themes) ──────────────
     const hasBgImage = Boolean(element.bgImage);
@@ -65,38 +105,43 @@ export default function ButtonThemeRenderer({
             <button
                 type="button"
                 onClick={onButtonClick}
-                className="relative inline-flex items-center justify-center cursor-pointer transition-transform duration-200 active:scale-95 bg-transparent border-0 outline-none p-0"
+                className="relative inline-flex items-center justify-center cursor-pointer transition-transform duration-200 active:scale-95 bg-transparent outline-none p-0"
                 style={{
-                    width: `${element.drawnShape.width}px`,
-                    height: `${element.drawnShape.height}px`,
+                    width: `${element.drawnShape.width}${element.drawnShape.widthUnit ?? "px"}`,
+                    height: `${element.drawnShape.height}${element.drawnShape.heightUnit ?? "px"}`,
                     backgroundImage: `url(${element.drawnShape.dataUrl})`,
-                    backgroundSize: "contain",
+                    backgroundSize: "100% 100%",
                     backgroundPosition: "center",
                     backgroundRepeat: "no-repeat",
                     backgroundColor: "transparent",
-                    boxShadow: customShadow !== "none" ? customShadow : undefined,
+                    boxShadow: customShadow,
                     borderRadius: customRadius,
+                    border:
+                        element.borderWidth && element.borderStyle !== "none"
+                            ? `${element.borderWidth}px ${element.borderStyle} ${element.borderColor}`
+                            : "none",
                 }}
             >
-                <div
-                    className="relative z-10 flex items-center justify-center px-4 py-2"
-                    style={{
-                        fontFamily: element.fontFamily,
-                        fontSize: `${element.fontSize}px`,
-                        color: element.textColor || "#ffffff",
-                        textShadow: "0 2px 4px rgba(0,0,0,0.85)",
-                    }}
-                >
-                    <EditableContent
-                        isEditing={isEditing}
-                        editingText={editingText}
-                        setEditingText={setEditingText}
-                        handleBlur={handleBlur}
-                        handleKeyDown={handleKeyDown}
-                        text={text}
-                        fontSize={element.fontSize}
-                    />
-                </div>
+                {(element.drawnShape.showButtonText ?? true) && (
+                    <div
+                        className="relative z-10 flex items-center justify-center px-4 py-2"
+                        style={{
+                            fontFamily: element.fontFamily,
+                            fontSize: `${element.fontSize}px`,
+                            color: element.textColor || "#ffffff",
+                        }}
+                    >
+                        <EditableContent
+                            isEditing={isEditing}
+                            editingText={editingText}
+                            setEditingText={setEditingText}
+                            handleBlur={handleBlur}
+                            handleKeyDown={handleKeyDown}
+                            text={text}
+                            fontSize={element.fontSize}
+                        />
+                    </div>
+                )}
             </button>
         );
     }
@@ -114,6 +159,8 @@ export default function ButtonThemeRenderer({
                 handleBlur={handleBlur}
                 handleKeyDown={handleKeyDown}
                 customShadow={customShadow}
+                width={element.width}
+                height={element.height}
             />
         );
     }
@@ -133,7 +180,7 @@ export default function ButtonThemeRenderer({
                     minHeight: "auto",
                     color: element.textColor || "#ffffff",
                     borderRadius: customRadius,
-                    boxShadow: customShadow !== "none" ? customShadow : undefined,
+                    boxShadow: customShadow,
                     backgroundColor:
                         element.bgColor && element.bgColor !== "transparent"
                             ? element.bgColor
@@ -142,6 +189,7 @@ export default function ButtonThemeRenderer({
                         ? `${element.borderWidth}px ${element.borderStyle} ${element.borderColor}`
                         : undefined,
                     ...bgImageStyle,
+                    ...frameSizeStyle,
                 }}
             >
                 {renderBgImageOverlay()}
@@ -178,15 +226,13 @@ export default function ButtonThemeRenderer({
                     borderColor: element.borderColor || "#fafafa",
                     borderWidth: `${element.borderWidth ?? 2}px`,
                     borderStyle: element.borderStyle || "solid",
-                    boxShadow:
-                        customShadow !== "none"
-                            ? customShadow
-                            : "3px 3px #111111, 4px 4px #fafafa",
+                    boxShadow: customShadow,
                     backgroundColor:
                         element.bgColor && element.bgColor !== "transparent"
                             ? element.bgColor
                             : "#252525",
                     ...bgImageStyle,
+                    ...frameSizeStyle,
                 }}
             >
                 {renderBgImageOverlay()}
@@ -223,15 +269,13 @@ export default function ButtonThemeRenderer({
                     border: element.borderWidth
                         ? `${element.borderWidth}px ${element.borderStyle} ${element.borderColor}`
                         : "none",
-                    boxShadow:
-                        customShadow !== "none"
-                            ? customShadow
-                            : undefined, // Uses CSS 9-step hsl box-shadow by default
+                    boxShadow: button5Shadow,
                     backgroundColor:
                         element.bgColor && element.bgColor !== "transparent"
                             ? element.bgColor
                             : "white",
                     ...bgImageStyle,
+                    ...frameSizeStyle,
                 }}
             >
                 {renderBgImageOverlay()}
@@ -273,8 +317,9 @@ export default function ButtonThemeRenderer({
                     borderColor: element.borderColor,
                     borderWidth: element.borderWidth ? `${element.borderWidth}px` : undefined,
                     borderStyle: element.borderStyle,
-                    boxShadow: customShadow !== "none" ? customShadow : undefined,
+                    boxShadow: customShadow,
                     ...bgImageStyle,
+                    ...frameSizeStyle,
                 }}
             >
                 {renderBgImageOverlay()}
@@ -349,8 +394,9 @@ export default function ButtonThemeRenderer({
                     borderColor: element.borderColor,
                     borderWidth: element.borderWidth ? `${element.borderWidth}px` : undefined,
                     borderStyle: element.borderStyle,
-                    boxShadow: customShadow !== "none" ? customShadow : undefined,
+                    boxShadow: customShadow,
                     ...bgImageStyle,
+                    ...frameSizeStyle,
                 }}
             >
                 {hasBgImage && (
@@ -394,8 +440,9 @@ export default function ButtonThemeRenderer({
                         "--btn-bg": bgVal,
                         borderRadius: customRadius,
                         backgroundColor: bgVal,
-                        boxShadow: customShadow !== "none" ? customShadow : undefined,
+                        boxShadow: customShadow,
                         ...bgImageStyle,
+                        ...frameSizeStyle,
                     } as React.CSSProperties
                 }
             >
@@ -413,6 +460,7 @@ export default function ButtonThemeRenderer({
                         color: element.textColor || "#fefefe",
                         fontSize: `${element.fontSize}px`,
                         fontFamily: element.fontFamily,
+                        ...frameContentSizeStyle,
                     }}
                 >
                     <span
@@ -453,8 +501,9 @@ export default function ButtonThemeRenderer({
                         : "transparent",
                 borderRadius: customRadius,
                 border: `${element.borderWidth ?? 2}px ${element.borderStyle || "solid"} ${element.borderColor || "#3b82f6"}`,
-                boxShadow: customShadow !== "none" ? customShadow : undefined,
+                boxShadow: customShadow,
                 ...bgImageStyle,
+                ...frameSizeStyle,
             }}
         >
             {renderBgImageOverlay()}
@@ -519,6 +568,8 @@ function Button1Gamepad({
     handleBlur,
     handleKeyDown,
     customShadow,
+    width,
+    height,
 }: {
     element: ButtonElement;
     text: string;
@@ -529,18 +580,24 @@ function Button1Gamepad({
     handleBlur: () => void;
     handleKeyDown: (e: React.KeyboardEvent) => void;
     customShadow: string;
+    width?: number;
+    height?: number;
 }) {
     const customBg =
         element.bgColor && element.bgColor !== "transparent"
             ? element.bgColor
             : undefined;
-
     return (
         <div
             onClick={onClick}
             className="uiverse-btn-1-wrapper cursor-pointer"
             style={{
-                boxShadow: customShadow !== "none" ? customShadow : undefined,
+                ...(width !== undefined || height !== undefined
+                    ? {
+                          transform: `scale(${(width ?? 200) / 200}, ${(height ?? 200) / 200})`,
+                          transformOrigin: "top left",
+                      }
+                    : {}),
             }}
         >
             <section className="row">
@@ -555,7 +612,10 @@ function Button1Gamepad({
                 <div className="container">
                     <div
                         className="around relative overflow-hidden"
-                        style={customBg ? { background: customBg } : undefined}
+                        style={{
+                            ...(customBg ? { background: customBg } : {}),
+                            boxShadow: customShadow,
+                        }}
                     >
                         <div
                             className="handle relative z-10"

@@ -47,6 +47,7 @@ import type {
     PencilSettings,
     EraserSettings,
     DashboardBackgroundSettings,
+    BackgroundMusicPlaybackStatus,
 } from "./types";
 import type { CanvasDocument, DesignWorkspace } from "./types/workspace";
 import type { NavigationElement } from "./types/navigation";
@@ -130,6 +131,13 @@ export default function DesignEnginePage() {
         useState<EraserSettings>(DEFAULT_ERASER_SETTINGS);
 
     const [isBackgroundMode, setIsBackgroundMode] = useState(false);
+    const [backgroundMusicPlaybackStatus, setBackgroundMusicPlaybackStatus] =
+        useState<BackgroundMusicPlaybackStatus>("idle");
+    const [musicPlaybackOverride, setMusicPlaybackOverride] = useState<{
+        canvasId: string;
+        musicId?: string;
+        playing: boolean;
+    } | null>(null);
 
     useEffect(() => {
         document.documentElement.classList.add("design-engine-scrollbar-hidden");
@@ -224,6 +232,14 @@ export default function DesignEnginePage() {
     const elements = activeCanvas?.elements ?? [];
     const backgroundSettings =
         activeCanvas?.backgroundSettings ?? DEFAULT_BACKGROUND_SETTINGS;
+    const activeCanvasId = activeCanvas?.id;
+    const activeMusicId = backgroundSettings.backgroundMusicId;
+    const isBackgroundMusicPlaying =
+        musicPlaybackOverride !== null &&
+        musicPlaybackOverride.canvasId === activeCanvasId &&
+        musicPlaybackOverride.musicId === activeMusicId
+            ? musicPlaybackOverride.playing
+            : backgroundSettings.backgroundMusicPlaying ?? false;
 
     const updateActiveCanvas = useCallback((
         update: (canvas: CanvasDocument) => CanvasDocument
@@ -264,14 +280,35 @@ export default function DesignEnginePage() {
         setSelectedElementId(null);
     }, []);
 
-    const updateBackgroundSettings = (
+    const updateBackgroundSettings = useCallback((
         updates: Partial<DashboardBackgroundSettings>
     ) => {
+        if (
+            Object.prototype.hasOwnProperty.call(updates, "backgroundMusicPlaying") ||
+            Object.prototype.hasOwnProperty.call(updates, "backgroundMusicId")
+        ) {
+            setMusicPlaybackOverride(null);
+        }
         updateActiveCanvas((canvas) => ({
             ...canvas,
             backgroundSettings: { ...canvas.backgroundSettings, ...updates },
         }));
-    };
+    }, [updateActiveCanvas]);
+
+    const updateMusicPlayback = useCallback((playing: boolean) => {
+        if (!activeCanvasId) return;
+        setMusicPlaybackOverride({
+            canvasId: activeCanvasId,
+            musicId: activeMusicId,
+            playing,
+        });
+    }, [activeCanvasId, activeMusicId]);
+
+    const handleBackgroundMusicPlaybackStatusChange = useCallback((
+        status: BackgroundMusicPlaybackStatus
+    ) => {
+        setBackgroundMusicPlaybackStatus(status);
+    }, []);
 
     const fillDashboard = (color: string) => {
         updateBackgroundSettings({ type: "solid", color, showGridDots: false });
@@ -280,7 +317,8 @@ export default function DesignEnginePage() {
     const handleSelectElementId = (id: string | null) => {
         setSelectedElementId(id);
         if (id !== null) {
-            setIsBackgroundMode(false);
+            const isMusicCard = id === "background-music-card";
+            setIsBackgroundMode(isMusicCard);
             if (elements.find((element) => element.id === id)?.type !== "draw") {
                 setIsFillMode(false);
             }
@@ -769,6 +807,14 @@ export default function DesignEnginePage() {
         id: string,
         updates: Partial<CanvasElement>
     ) => {
+        if (id === "background-music-card") {
+            if ("eraserPaths" in updates) {
+                updateBackgroundSettings({
+                    backgroundMusicCardEraserPaths: updates.eraserPaths,
+                });
+            }
+            return;
+        }
         if (workspace?.sharedNavigation?.id === id) {
             setWorkspace((current) => {
                 if (!current?.sharedNavigation) return current;
@@ -824,6 +870,14 @@ export default function DesignEnginePage() {
     };
 
     const deleteElement = (id: string) => {
+        if (id === "background-music-card") {
+            updateBackgroundSettings({
+                backgroundMusicCardVisible: false,
+                backgroundMusicCardEraserPaths: [],
+            });
+            setSelectedElementId(null);
+            return;
+        }
         if (workspace?.sharedNavigation?.id === id) {
             setWorkspace((current) => current
                 ? { ...current, sharedNavigation: null }
@@ -852,6 +906,13 @@ export default function DesignEnginePage() {
         x: number,
         y: number
     ) => {
+        if (id === "background-music-card") {
+            updateBackgroundSettings({
+                backgroundMusicCardX: x,
+                backgroundMusicCardY: y,
+            });
+            return;
+        }
         if (workspace?.sharedNavigation?.id === id) {
             setWorkspace((current) => current?.sharedNavigation
                 ? {
@@ -880,6 +941,43 @@ export default function DesignEnginePage() {
         sourceId: string,
         targetId: string
     ) => {
+        if (musicCardElement) {
+            const navigation = workspace?.sharedNavigation;
+            const reorderableLayers = canvasElements.filter(
+                (element) => element.id !== navigation?.id
+            );
+            const sourceIndex = reorderableLayers.findIndex(
+                (element) => element.id === sourceId
+            );
+            const targetIndex = reorderableLayers.findIndex(
+                (element) => element.id === targetId
+            );
+
+            if (
+                sourceIndex === -1 ||
+                targetIndex === -1 ||
+                sourceIndex === targetIndex
+            ) {
+                return;
+            }
+
+            const nextLayers = [...reorderableLayers];
+            const [movedLayer] = nextLayers.splice(sourceIndex, 1);
+            nextLayers.splice(targetIndex, 0, movedLayer);
+
+            const orderedElements = nextLayers.filter(
+                (element) => element.id !== musicCardElement.id
+            );
+            const musicCardIndex = nextLayers.findIndex(
+                (element) => element.id === musicCardElement.id
+            ) + (navigation ? 1 : 0);
+
+            setElements(orderedElements);
+            updateBackgroundSettings({
+                backgroundMusicCardZIndex: musicCardIndex,
+            });
+            return;
+        }
         setElements((prev) => {
             const sourceIndex = prev.findIndex(
                 (element) => element.id === sourceId
@@ -911,9 +1009,71 @@ export default function DesignEnginePage() {
         navigateToCanvas(canvasId);
     };
 
-    const canvasElements = workspace?.sharedNavigation
-        ? [workspace.sharedNavigation, ...elements]
-        : elements;
+    const musicCardWidth = backgroundSettings.backgroundMusicCardWidth ??
+        (backgroundSettings.backgroundMusicCardStyle === "bar" ? 480 : 288);
+    const musicCardHeight = backgroundSettings.backgroundMusicCardHeight ??
+        (backgroundSettings.backgroundMusicCardStyle === "bar"
+            ? 92
+            : backgroundSettings.backgroundMusicCardStyle === "square"
+                ? 480
+                : backgroundSettings.backgroundMusicCardStyle === "cd"
+                    ? 324
+                    : 108);
+    const musicCardElement: CanvasElement | null =
+        backgroundSettings.backgroundMusicId &&
+        backgroundSettings.backgroundMusicCardVisible
+            ? {
+                id: "background-music-card",
+                type: "music-card",
+                serialNumber: elements.length + 1,
+                x: backgroundSettings.backgroundMusicCardX ?? 24,
+                y: backgroundSettings.backgroundMusicCardY ?? 24,
+                width: musicCardWidth,
+                height: musicCardHeight,
+                rotation: backgroundSettings.backgroundMusicCardRotation ?? 0,
+                size: backgroundSettings.backgroundMusicCardSize ?? 100,
+                opacity: backgroundSettings.backgroundMusicCardOpacity ?? 1,
+                shadow: backgroundSettings.backgroundMusicCardShadow ?? "none",
+                shadowColor: backgroundSettings.backgroundMusicCardShadowColor ?? "#000000",
+                shadowBlur: backgroundSettings.backgroundMusicCardShadowBlur ?? 12,
+                shadowOffsetX: backgroundSettings.backgroundMusicCardShadowOffsetX ?? 0,
+                shadowOffsetY: backgroundSettings.backgroundMusicCardShadowOffsetY ?? 4,
+                shadowSpread: backgroundSettings.backgroundMusicCardShadowSpread ?? 0,
+                eraserPaths: backgroundSettings.backgroundMusicCardEraserPaths,
+            }
+            : null;
+
+    const baseCanvasElements = [
+        ...(workspace?.sharedNavigation ? [workspace.sharedNavigation] : []),
+        ...elements,
+    ];
+    const musicCardZIndex =
+        backgroundSettings.backgroundMusicCardZIndex;
+    const canvasElements =
+        musicCardElement
+            ? [
+                ...baseCanvasElements.slice(
+                    0,
+                    Math.max(
+                        0,
+                        Math.min(
+                            baseCanvasElements.length,
+                            musicCardZIndex ?? baseCanvasElements.length
+                        )
+                    )
+                ),
+                musicCardElement,
+                ...baseCanvasElements.slice(
+                    Math.max(
+                        0,
+                        Math.min(
+                            baseCanvasElements.length,
+                            musicCardZIndex ?? baseCanvasElements.length
+                        )
+                    )
+                ),
+            ]
+            : baseCanvasElements;
 
     if (!hasLoadedWorkspace || !workspace || !activeCanvas) {
         return (
@@ -991,7 +1151,11 @@ export default function DesignEnginePage() {
                         eraserSettings={eraserSettings}
                         isFillMode={isFillMode}
                         backgroundSettings={backgroundSettings}
+                        updateBackgroundSettings={updateBackgroundSettings}
+                        isBackgroundMusicPlaying={isBackgroundMusicPlaying}
+                        onMusicPlaybackChange={updateMusicPlayback}
                         onSelectBackground={selectBackgroundMode}
+                        onMusicPlaybackStatusChange={handleBackgroundMusicPlaybackStatusChange}
                         onFillDashboard={fillDashboard}
                         activeCanvasId={activeCanvas?.id ?? null}
                         onNavigateCanvas={navigateToCanvas}
@@ -1033,6 +1197,7 @@ export default function DesignEnginePage() {
                     updateEraserSettings={updateEraserSettings}
                     backgroundSettings={backgroundSettings}
                     updateBackgroundSettings={updateBackgroundSettings}
+                    backgroundMusicPlaybackStatus={backgroundMusicPlaybackStatus}
                     isBackgroundMode={isBackgroundMode}
                 />
             </div>

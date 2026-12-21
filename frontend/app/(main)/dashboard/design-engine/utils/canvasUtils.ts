@@ -315,6 +315,15 @@ export function getElementDimensions(
     scale: number;
     origin: "center" | "top-left";
 } {
+        if (el.type === "music-card") {
+            return {
+                width: el.width,
+                height: el.height,
+                scale: (el.size ?? 100) / 100 || 1,
+                origin: "top-left",
+            };
+        }
+
         if (el.type === "form") {
             const form = el as FormElement;
             return {
@@ -417,25 +426,27 @@ export function getElementDimensions(
     if (el.type === "button") {
         const btn = el as ButtonElement;
         if (btn.drawnShape?.hasDrawnShape && btn.drawnShape.width) {
+            const widthUnit = btn.drawnShape.widthUnit ?? "px";
+            const heightUnit = btn.drawnShape.heightUnit ?? "px";
             return {
-                width: btn.drawnShape.width,
-                height: btn.drawnShape.height,
+                width: widthUnit === "%" ? Math.round((btn.drawnShape.width / 100) * 400) : btn.drawnShape.width,
+                height: heightUnit === "%" ? Math.round((btn.drawnShape.height / 100) * 180) : btn.drawnShape.height,
                 scale: (btn.size ?? 100) / 100 || 1,
                 origin: "top-left",
             };
         }
         if (btn.theme === "button-1" || btn.theme === "gamepad-3d") {
             return {
-                width: 200,
-                height: 200,
+                width: btn.width ?? 200,
+                height: btn.height ?? 200,
                 scale: (btn.size ?? 100) / 100 || 1,
                 origin: "top-left",
             };
         }
         if (btn.theme === "button-7" || btn.theme === "jelly-pill") {
             return {
-                width: 160,
-                height: 60,
+                width: btn.width ?? 160,
+                height: btn.height ?? 60,
                 scale: (btn.size ?? 100) / 100 || 1,
                 origin: "top-left",
             };
@@ -445,8 +456,8 @@ export function getElementDimensions(
         const width = Math.max(120, Math.round(estTextW + btn.paddingX * 2 + 30));
         const height = Math.max(42, Math.round(btn.fontSize * 1.5 + btn.paddingY * 2));
         return {
-            width,
-            height,
+            width: btn.width ?? width,
+            height: btn.height ?? height,
             scale: (btn.size ?? 100) / 100 || 1,
             origin: "top-left",
         };

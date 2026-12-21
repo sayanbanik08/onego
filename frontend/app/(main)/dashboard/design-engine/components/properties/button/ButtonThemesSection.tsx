@@ -65,54 +65,56 @@ export const BUTTON_THEME_OPTIONS: {
         value: "button-3",
         aliases: ["button-3", "skew-slide"],
         label: "Skew Slide",
-        badge: "3",
+        badge: "2",
     },
     {
         value: "button-4",
         aliases: ["button-4", "neo-brutalist"],
         label: "Neo Brutal",
-        badge: "4",
+        badge: "3",
     },
     {
         value: "button-5",
         aliases: ["button-5", "stacked-3d"],
         label: "Layered 3D",
-        badge: "5",
+        badge: "4",
     },
     {
         value: "button-6",
         aliases: ["button-6", "letter-slide"],
         label: "Kinetic",
-        badge: "6",
+        badge: "5",
     },
     {
         value: "button-7",
         aliases: ["button-7", "jelly-pill"],
         label: "Jelly Pill",
-        badge: "7",
+        badge: "6",
     },
     {
         value: "button-8",
         aliases: ["button-8", "cyber-cut"],
         label: "Cyber Cut",
-        badge: "8",
+        badge: "7",
     },
     {
         value: "custom",
         aliases: ["custom"],
         label: "Custom",
-        badge: "★",
+        badge: "8",
     },
 ];
 
 type ButtonThemesSectionProps = {
     element: ButtonElement;
     updateElement: (updates: Partial<ButtonElement>) => void;
+    isFloating?: boolean;
 };
 
 export default function ButtonThemesSection({
     element,
     updateElement,
+    isFloating = false,
 }: ButtonThemesSectionProps) {
     const handleSelectTheme = (themeValue: ButtonTheme) => {
         const defaultStyles = THEME_DEFAULT_STYLES[themeValue] || {};
@@ -123,18 +125,9 @@ export default function ButtonThemesSection({
     };
 
     return (
-        <div className="space-y-3 rounded-lg border border-gray-800 bg-gray-900/50 p-3">
-            <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Preset Themes
-                </span>
-                <span className="rounded bg-blue-500/20 px-1.5 py-0.5 text-[10px] font-medium text-blue-400">
-                    {BUTTON_THEME_OPTIONS.find((t) =>
-                        t.aliases.includes(element.theme)
-                    )?.label || "Custom"}
-                </span>
-            </div>
-
+        <section className="space-y-3">
+            <h3 className="text-sm font-medium text-gray-200">Button Preset Themes</h3>
+            <div className={`space-y-3 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
             <div className="grid grid-cols-2 gap-2">
                 {BUTTON_THEME_OPTIONS.map((theme) => {
                     const isSelected = theme.aliases.includes(element.theme);
@@ -143,14 +136,15 @@ export default function ButtonThemesSection({
                         <button
                             key={theme.value}
                             type="button"
+                            title={theme.label}
                             onClick={() => handleSelectTheme(theme.value)}
-                            className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition ${
+                            className={`flex items-center gap-2 border px-2.5 py-2 text-left transition hover:border-transparent active:border-transparent ${
                                 isSelected
-                                    ? "border-blue-500 bg-blue-950/40 text-blue-200 shadow-sm"
-                                    : "border-gray-800 bg-gray-900/60 text-gray-300 hover:border-gray-600 hover:bg-gray-800"
+                                    ? "border-transparent bg-neutral-700 text-white"
+                                    : "border-neutral-700 bg-neutral-950 text-gray-300 hover:bg-neutral-800"
                             }`}
                         >
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-gray-800 text-[10px] font-mono text-gray-300">
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center border border-neutral-600 bg-neutral-900 text-[10px] font-mono text-gray-300">
                                 {theme.badge}
                             </span>
                             <span className="truncate text-xs font-medium">
@@ -160,6 +154,7 @@ export default function ButtonThemesSection({
                     );
                 })}
             </div>
-        </div>
+            </div>
+        </section>
     );
 }
