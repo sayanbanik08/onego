@@ -20,14 +20,10 @@ export default function TextProperties({ element, updateElement, isFloating = fa
     const isBackgroundEnabled =
         Boolean(element.backgroundColor) && element.backgroundColor !== "transparent";
 
-    const textWidth = element.width ?? Math.max(
-        80,
-        element.text.length * 24 * 0.7 + 20
-    );
-    const textHeight = element.height ?? Math.max(
-        40,
-        24 * 1.5 + 10
-    );
+    const textWidth =
+        element.width ?? (element.widthUnit === "%" ? 100 : 200);
+    const textHeight =
+        element.height ?? (element.heightUnit === "%" ? 100 : 60);
 
     return (
         <div className="flex flex-col gap-5">

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import {
@@ -39,30 +39,37 @@ export function CanvasTextElement({
     handlePointerDown,
     deleteElement,
 }: CanvasTextElementProps) {
-    const textApproxW = Math.max(
-        80,
-        element.text.length * 24 * 0.7 + 20
-    );
-    const textApproxH = Math.max(40, 24 * 1.5 + 10);
+    const textElementRef = useRef<HTMLDivElement>(null);
     const hasBackground =
         Boolean(element.backgroundColor) &&
         element.backgroundColor !== "transparent";
     const frameWidth =
-        element.widthUnit === "%"
-            ? textApproxW
-            : element.width ?? textApproxW;
-    const frameHeight =
-        element.heightUnit === "%"
-            ? textApproxH
-            : element.height ?? textApproxH;
-    const textScaleX =
-        element.widthUnit === "%"
-            ? 1
-            : frameWidth / textApproxW;
-    const textScaleY =
-        element.heightUnit === "%"
-            ? 1
-            : frameHeight / textApproxH;
+        element.width ??
+        (element.widthUnit === "%" ? 100 : 200);
+    const frameMinHeight =
+        element.height ??
+        (element.heightUnit === "%" ? 100 : 60);
+    const [textElementSize, setTextElementSize] = useState({
+        width: frameWidth,
+        height: frameMinHeight,
+    });
+
+    useEffect(() => {
+        const textElement = textElementRef.current;
+        if (!textElement) return;
+
+        const observer = new ResizeObserver(() => {
+            const width = textElement.offsetWidth;
+            const height = textElement.offsetHeight;
+            setTextElementSize((current) =>
+                current.width === width && current.height === height
+                    ? current
+                    : { width, height }
+            );
+        });
+        observer.observe(textElement);
+        return () => observer.disconnect();
+    }, []);
 
     const liveTextEraserPath =
         isEraserMode && isErasing && currentEraserPoints
@@ -70,8 +77,8 @@ export function CanvasTextElement({
                   canvasPointsToElementLocal(currentEraserPoints, {
                       x: element.x,
                       y: element.y,
-                      width: textApproxW,
-                      height: textApproxH,
+                      width: textElementSize.width,
+                      height: textElementSize.height,
                       rotation: element.rotation,
                       size: element.size ?? 100,
                   })
@@ -85,7 +92,9 @@ export function CanvasTextElement({
     return (
         <div
             key={element.id}
+            id={`canvas-element-${element.id}`}
             data-element-id={element.id}
+            ref={textElementRef}
             onPointerDown={(event) => handlePointerDown(event, element)}
             className={`absolute select-none ${
                 isEraserMode
@@ -98,11 +107,13 @@ export function CanvasTextElement({
                 left: element.x,
                 top: element.y,
                 width: element.widthUnit === "%"
-                    ? `${element.width ?? textApproxW}%`
-                    : `${element.width ?? textApproxW}px`,
-                height: element.heightUnit === "%"
-                    ? `${element.height ?? textApproxH}%`
-                    : `${element.height ?? textApproxH}px`,
+                    ? `${frameWidth}%`
+                    : `${frameWidth}px`,
+                minHeight: element.heightUnit === "%"
+                    ? `${frameMinHeight}%`
+                    : `${frameMinHeight}px`,
+                height: "auto",
+                boxSizing: "border-box",
                 transform: `rotate(${element.rotation}deg) scale(${
                     (element.size ?? 100) / 100
                 })`,
@@ -195,6 +206,7 @@ export function CanvasTextElement({
             <span
                 style={{
                     display: "inline-block",
+                    width: "100%",
                     fontSize: 24,
                     color: element.color,
                     fontFamily: element.fontFamily,
@@ -218,9 +230,9 @@ export function CanvasTextElement({
                         hasBackground
                             ? "none"
                             : getElementTextShadow(element),
-                    whiteSpace: "pre",
-                    transform: `scale(${textScaleX}, ${textScaleY})`,
-                    transformOrigin: "center center",
+                    textAlign: "center",
+                    whiteSpace: "pre-wrap",
+                    overflowWrap: "anywhere",
                 }}
             >
                 {element.text}

@@ -286,6 +286,7 @@ export default function PropertiesPanel({
                 <IconProperties
                     selectedElement={selectedElement as IconElement}
                     updateElement={updateElement as any}
+                    isFloating={isPropertiesFloating}
                 />
             );
         }

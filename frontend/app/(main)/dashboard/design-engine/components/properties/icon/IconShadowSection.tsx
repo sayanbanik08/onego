@@ -7,6 +7,7 @@ import type { ButtonShadowPreset } from "../../../types/button";
 type IconShadowSectionProps = {
     element: IconElement;
     updateElement: (updates: Partial<IconElement>) => void;
+    isFloating?: boolean;
 };
 
 const SHADOW_PRESETS: { label: string; value: ButtonShadowPreset }[] = [
@@ -24,14 +25,14 @@ const SHADOW_PRESETS: { label: string; value: ButtonShadowPreset }[] = [
 export default function IconShadowSection({
     element,
     updateElement,
+    isFloating = false,
 }: IconShadowSectionProps) {
     const isCustom = element.shadow === "custom";
 
     return (
-        <div className="space-y-3 rounded-lg border border-gray-800 bg-gray-900/50 p-3 w-full min-w-0 max-w-full overflow-hidden">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Shadow Effects
-            </span>
+        <section className="w-full min-w-0 max-w-full space-y-3">
+            <h3 className="text-sm font-medium text-gray-200">Shadow Effects</h3>
+            <div className={`w-full min-w-0 max-w-full space-y-3 overflow-hidden border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
 
             {/* Presets Grid */}
             <div className="grid grid-cols-3 gap-1.5">
@@ -42,10 +43,10 @@ export default function IconShadowSection({
                             key={preset.value}
                             type="button"
                             onClick={() => updateElement({ shadow: preset.value })}
-                            className={`rounded-lg border px-2 py-1.5 text-center text-xs transition ${
+                            className={`border px-2 py-1.5 text-center text-xs transition ${
                                 isSelected
-                                    ? "border-blue-500 bg-blue-600/30 text-blue-300 font-semibold"
-                                    : "border-gray-800 bg-gray-900 text-gray-400 hover:border-gray-700 hover:text-white"
+                                    ? "border-neutral-400 bg-neutral-600 text-white font-semibold"
+                                    : "border-neutral-700 bg-neutral-950 text-gray-400 hover:border-neutral-400 hover:text-white"
                             }`}
                         >
                             {preset.label}
@@ -56,7 +57,7 @@ export default function IconShadowSection({
 
             {/* Custom Shadow Sliders */}
             {isCustom && (
-                <div className="space-y-2.5 pt-2 border-t border-gray-800/80">
+                <div className="space-y-2.5 border-t border-neutral-700 pt-2">
                     {/* Shadow Color */}
                     <div className="flex items-center justify-between">
                         <span className="text-xs text-gray-300">Shadow Color</span>
@@ -71,7 +72,7 @@ export default function IconShadowSection({
                                 onChange={(e) =>
                                     updateElement({ shadowColor: e.target.value })
                                 }
-                                className="h-7 w-9 cursor-pointer rounded border border-gray-700 bg-gray-900"
+                                className="h-7 w-9 cursor-pointer border border-neutral-500 bg-neutral-900"
                             />
                             <span className="font-mono text-xs text-gray-400">
                                 {element.shadowColor}
@@ -98,7 +99,7 @@ export default function IconShadowSection({
                                     shadowOffsetX: Number(e.target.value),
                                 })
                             }
-                            className="w-full cursor-pointer accent-blue-500"
+                            className="w-full cursor-pointer accent-neutral-400"
                         />
                     </div>
 
@@ -121,7 +122,7 @@ export default function IconShadowSection({
                                     shadowOffsetY: Number(e.target.value),
                                 })
                             }
-                            className="w-full cursor-pointer accent-blue-500"
+                            className="w-full cursor-pointer accent-neutral-400"
                         />
                     </div>
 
@@ -144,7 +145,7 @@ export default function IconShadowSection({
                                     shadowBlur: Number(e.target.value),
                                 })
                             }
-                            className="w-full cursor-pointer accent-blue-500"
+                            className="w-full cursor-pointer accent-neutral-400"
                         />
                     </div>
 
@@ -167,11 +168,12 @@ export default function IconShadowSection({
                                     shadowSpread: Number(e.target.value),
                                 })
                             }
-                            className="w-full cursor-pointer accent-blue-500"
+                            className="w-full cursor-pointer accent-neutral-400"
                         />
+                        </div>
                     </div>
-                </div>
             )}
-        </div>
+            </div>
+        </section>
     );
 }

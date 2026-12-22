@@ -103,8 +103,11 @@ export function getElementTextShadow(element: ShadowStyleElement): string {
         return [baseShadow, ...spreadShadows].join(", ");
     }
 
-    const boxShadow = getElementShadow(element);
-    return boxShadow === "none" ? "none" : boxShadow;
+    const layers = getElementShadowLayers(element);
+    if (layers.length === 0) return "none";
+    return layers
+        .map(({ x, y, blur, color }) => `${x}px ${y}px ${blur}px ${color}`)
+        .join(", ");
 }
 
 // ── 2. REDIRECT HANDLER ─────────────────────────────────────────────────────

@@ -7,6 +7,7 @@ import type { IconElement, IconType } from "../../../types/icon-types";
 type IconTypeSectionProps = {
     element: IconElement;
     updateElement: (updates: Partial<IconElement>) => void;
+    isFloating?: boolean;
 };
 
 const ICON_TYPES: { id: IconType; label: string; icon: React.ReactNode; desc: string }[] = [
@@ -39,13 +40,12 @@ const ICON_TYPES: { id: IconType; label: string; icon: React.ReactNode; desc: st
 export default function IconTypeSection({
     element,
     updateElement,
+    isFloating = false,
 }: IconTypeSectionProps) {
     return (
-        <div className="space-y-2 rounded-lg border border-gray-800 bg-gray-900/50 p-3 w-full min-w-0 max-w-full overflow-hidden">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Icon Type
-            </span>
-            <div className="grid grid-cols-2 gap-1.5">
+        <div className="w-full min-w-0 max-w-full space-y-2">
+            <h4 className="text-xs font-medium text-gray-300">Choose Icon Type</h4>
+            <div className={`grid grid-cols-2 gap-1.5 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
                 {ICON_TYPES.map((type) => {
                     const isSelected = element.iconType === type.id;
                     return (
@@ -53,13 +53,13 @@ export default function IconTypeSection({
                             key={type.id}
                             type="button"
                             onClick={() => updateElement({ iconType: type.id })}
-                            className={`flex flex-col items-center justify-center gap-1.5 rounded-lg border p-2.5 text-center text-xs transition ${
+                            className={`flex min-w-0 flex-col items-center justify-center gap-1.5 border p-2.5 text-center text-xs transition ${
                                 isSelected
-                                    ? "border-blue-500 bg-blue-600/20 text-blue-300 font-semibold shadow-sm"
-                                    : "border-gray-800 bg-gray-900/80 text-gray-400 hover:border-gray-700 hover:text-white"
+                                    ? "border-neutral-400 bg-neutral-700 text-white font-semibold"
+                                    : "border-neutral-700 bg-neutral-950 text-gray-400 hover:border-neutral-400 hover:text-white"
                             }`}
                         >
-                            <span className={isSelected ? "text-blue-400" : "text-gray-400"}>
+                            <span className={isSelected ? "text-white" : "text-gray-400"}>
                                 {type.icon}
                             </span>
                             <span className="font-medium">{type.label}</span>

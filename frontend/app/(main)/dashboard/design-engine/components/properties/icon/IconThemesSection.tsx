@@ -6,6 +6,7 @@ import type { IconElement, IconTheme } from "../../../types/icon-types";
 type IconThemesSectionProps = {
     element: IconElement;
     updateElement: (updates: Partial<IconElement>) => void;
+    isFloating?: boolean;
 };
 
 const ICON_THEMES: {
@@ -94,6 +95,7 @@ const ICON_THEMES: {
 export default function IconThemesSection({
     element,
     updateElement,
+    isFloating = false,
 }: IconThemesSectionProps) {
     const handleSelectTheme = (themeDef: typeof ICON_THEMES[0]) => {
         updateElement({
@@ -105,35 +107,33 @@ export default function IconThemesSection({
     };
 
     return (
-        <div className="space-y-2.5 rounded-lg border border-gray-800 bg-gray-900/50 p-3 w-full min-w-0 max-w-full overflow-hidden">
-            <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Icon Themes
-                </span>
-                <span className="text-[10px] text-gray-500 capitalize">
+        <section className="w-full min-w-0 max-w-full space-y-3">
+            <div className="flex items-center justify-between gap-2">
+                <h3 className="shrink-0 text-sm font-medium text-gray-200">Icon Themes</h3>
+                <span className="min-w-0 truncate text-right text-[10px] text-gray-500 capitalize">
                     Active: {element.theme}
                 </span>
             </div>
-
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className={`grid grid-cols-2 gap-1.5 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
                 {ICON_THEMES.map((theme) => {
                     const isSelected = element.theme === theme.id;
                     return (
                         <button
                             key={theme.id}
                             type="button"
+                            title={theme.label}
                             onClick={() => handleSelectTheme(theme)}
-                            className={`flex items-center justify-between rounded-lg border p-2 text-left transition ${
+                            className={`flex min-w-0 items-center gap-2 border p-2 text-left transition ${
                                 isSelected
-                                    ? "border-blue-500 bg-blue-600/15 text-white ring-1 ring-blue-500/50"
-                                    : "border-gray-800 bg-gray-950/60 text-gray-400 hover:border-gray-700 hover:text-white"
+                                    ? "border-neutral-400 bg-neutral-700 text-white"
+                                    : "border-neutral-700 bg-neutral-950 text-gray-400 hover:border-neutral-400 hover:text-white"
                             }`}
                         >
-                            <span className="text-xs font-medium text-white">
+                            <span className="min-w-0 flex-1 truncate text-xs font-medium text-white">
                                 {theme.label}
                             </span>
                             <div
-                                className={`h-4 w-4 rounded-full flex items-center justify-center text-[9px] ${theme.previewBadgeClass}`}
+                                className={`h-4 w-4 shrink-0 rounded-full flex items-center justify-center text-[9px] ${theme.previewBadgeClass}`}
                             >
                                 ★
                             </div>
@@ -141,6 +141,6 @@ export default function IconThemesSection({
                     );
                 })}
             </div>
-        </div>
+        </section>
     );
 }

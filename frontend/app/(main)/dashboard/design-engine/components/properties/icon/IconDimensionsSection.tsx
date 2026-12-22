@@ -6,11 +6,13 @@ import type { IconElement, IconDimensionUnit } from "../../../types/icon-types";
 type IconDimensionsSectionProps = {
     element: IconElement;
     updateElement: (updates: Partial<IconElement>) => void;
+    isFloating?: boolean;
 };
 
 export default function IconDimensionsSection({
     element,
     updateElement,
+    isFloating = false,
 }: IconDimensionsSectionProps) {
     const widthUnit: IconDimensionUnit = element.widthUnit || "px";
     const heightUnit: IconDimensionUnit = element.heightUnit || "px";
@@ -25,15 +27,14 @@ export default function IconDimensionsSection({
     const heightMax = isHeightPx ? 300 : 100;
 
     return (
-        <div className="space-y-3.5 rounded-lg border border-gray-800 bg-gray-900/50 p-3 w-full min-w-0 max-w-full overflow-hidden">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Icon Dimensions
-            </span>
+        <section className="w-full min-w-0 max-w-full space-y-3">
+            <h3 className="text-sm font-medium text-gray-200">Frame Dimensions</h3>
+            <div className={`w-full min-w-0 max-w-full space-y-3 overflow-hidden border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
 
             {/* ── Width ─────────────────────────────────────────────────── */}
             <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-300">Width</span>
+                    <span className={isFloating ? "text-white" : "text-gray-400"}>Width</span>
                     <div className="flex items-center gap-2">
                         {/* Number Input */}
                         <input
@@ -47,11 +48,11 @@ export default function IconDimensionsSection({
                                     updateElement({ width: Math.max(1, val) });
                                 }
                             }}
-                            className="w-14 rounded border border-gray-700 bg-gray-950 px-1.5 py-0.5 text-right font-mono text-xs text-white focus:border-blue-500 focus:outline-none"
+                            className="w-14 border border-neutral-500 bg-neutral-950 px-1.5 py-0.5 text-right font-mono text-xs text-white outline-none focus:border-neutral-300"
                         />
 
                         {/* Unit Toggle (PX / %) */}
-                        <div className="flex rounded border border-gray-800 bg-gray-950 p-0.5">
+                        <div className="flex border border-neutral-500 bg-neutral-950 p-0.5">
                             <button
                                 type="button"
                                 onClick={() => {
@@ -62,9 +63,9 @@ export default function IconDimensionsSection({
                                         });
                                     }
                                 }}
-                                className={`px-1.5 py-0.5 text-[10px] rounded ${
+                                className={`px-1.5 py-0.5 text-[10px] ${
                                     isWidthPx
-                                        ? "bg-blue-600 text-white font-medium"
+                                        ? "bg-neutral-600 text-white font-medium"
                                         : "text-gray-400 hover:text-white"
                                 }`}
                             >
@@ -80,9 +81,9 @@ export default function IconDimensionsSection({
                                         });
                                     }
                                 }}
-                                className={`px-1.5 py-0.5 text-[10px] rounded ${
+                                className={`px-1.5 py-0.5 text-[10px] ${
                                     !isWidthPx
-                                        ? "bg-blue-600 text-white font-medium"
+                                        ? "bg-neutral-600 text-white font-medium"
                                         : "text-gray-400 hover:text-white"
                                 }`}
                             >
@@ -102,14 +103,14 @@ export default function IconDimensionsSection({
                     onChange={(e) =>
                         updateElement({ width: Number(e.target.value) })
                     }
-                    className="w-full cursor-pointer accent-blue-500"
+                    className="w-full cursor-pointer accent-neutral-400"
                 />
             </div>
 
             {/* ── Height ────────────────────────────────────────────────── */}
-            <div className="space-y-2 border-t border-gray-800/80 pt-2.5">
+            <div className="space-y-2 pt-2.5">
                 <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-300">Height</span>
+                    <span className={isFloating ? "text-white" : "text-gray-400"}>Height</span>
                     <div className="flex items-center gap-2">
                         {/* Number Input */}
                         <input
@@ -123,11 +124,11 @@ export default function IconDimensionsSection({
                                     updateElement({ height: Math.max(1, val) });
                                 }
                             }}
-                            className="w-14 rounded border border-gray-700 bg-gray-950 px-1.5 py-0.5 text-right font-mono text-xs text-white focus:border-blue-500 focus:outline-none"
+                            className="w-14 border border-neutral-500 bg-neutral-950 px-1.5 py-0.5 text-right font-mono text-xs text-white outline-none focus:border-neutral-300"
                         />
 
                         {/* Unit Toggle (PX / %) */}
-                        <div className="flex rounded border border-gray-800 bg-gray-950 p-0.5">
+                        <div className="flex border border-neutral-500 bg-neutral-950 p-0.5">
                             <button
                                 type="button"
                                 onClick={() => {
@@ -138,9 +139,9 @@ export default function IconDimensionsSection({
                                         });
                                     }
                                 }}
-                                className={`px-1.5 py-0.5 text-[10px] rounded ${
+                                className={`px-1.5 py-0.5 text-[10px] ${
                                     isHeightPx
-                                        ? "bg-blue-600 text-white font-medium"
+                                        ? "bg-neutral-600 text-white font-medium"
                                         : "text-gray-400 hover:text-white"
                                 }`}
                             >
@@ -156,9 +157,9 @@ export default function IconDimensionsSection({
                                         });
                                     }
                                 }}
-                                className={`px-1.5 py-0.5 text-[10px] rounded ${
+                                className={`px-1.5 py-0.5 text-[10px] ${
                                     !isHeightPx
-                                        ? "bg-blue-600 text-white font-medium"
+                                        ? "bg-neutral-600 text-white font-medium"
                                         : "text-gray-400 hover:text-white"
                                 }`}
                             >
@@ -178,9 +179,10 @@ export default function IconDimensionsSection({
                     onChange={(e) =>
                         updateElement({ height: Number(e.target.value) })
                     }
-                    className="w-full cursor-pointer accent-blue-500"
+                    className="w-full cursor-pointer accent-neutral-400"
                 />
-            </div>
-        </div>
+                </div>
+                </div>
+        </section>
     );
 }

@@ -143,6 +143,25 @@ export default function DesignCanvas({
         return () => observer.disconnect();
     }, []);
 
+    const getCanvasElementDimensions = (
+        element: CanvasElement,
+        size: { width: number; height: number }
+    ) => {
+        const dimensions = getElementDimensions(element, size);
+        if (element.type !== "text") return dimensions;
+
+        const textElement = document.getElementById(
+            `canvas-element-${element.id}`
+        );
+        if (!(textElement instanceof HTMLElement)) return dimensions;
+
+        return {
+            ...dimensions,
+            width: textElement.offsetWidth,
+            height: textElement.offsetHeight,
+        };
+    };
+
     const handleEraserPointerDown = (
         event: ReactPointerEvent<HTMLDivElement>
     ) => {
@@ -207,7 +226,7 @@ export default function DesignCanvas({
                         height: elH,
                         scale,
                         origin,
-                    } = getElementDimensions(el, {
+                    } = getCanvasElementDimensions(el, {
                         width: designAreaRef.current?.clientWidth ?? 1200,
                         height: designAreaRef.current?.clientHeight ?? 1120,
                     });
@@ -669,7 +688,7 @@ export default function DesignCanvas({
                                             height: elH,
                                             scale,
                                             origin,
-                                        } = getElementDimensions(el, {
+                                        } = getCanvasElementDimensions(el, {
                                             width:
                                                 designAreaRef.current?.clientWidth ??
                                                 1200,
