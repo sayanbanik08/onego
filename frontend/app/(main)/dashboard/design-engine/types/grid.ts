@@ -39,9 +39,6 @@ export type GridElement = {
     height: number;
     heightUnit: GridDimensionUnit;
 
-    // Base Cell Height in px
-    cellHeight: number;
-
     // Cell Styling (like Image element)
     cellBgColor: string;
     cellBorderColor: string;
@@ -49,6 +46,7 @@ export type GridElement = {
     cellBorderStyle: "solid" | "dashed" | "dotted" | "none";
     cellBorderRadius: number;
     cellBorderRadiusUnit: "px" | "%";
+    cellImages?: string[];
 
     // Visual options
     showCellNumbers: boolean;

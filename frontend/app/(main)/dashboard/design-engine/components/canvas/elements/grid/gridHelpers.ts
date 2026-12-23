@@ -1,5 +1,41 @@
 import type { GridElement } from "../../../../types/grid";
 
+export function getGridRenderedCellCount(element: GridElement): number {
+    if (element.layoutPreset === "pinterest-masonry") {
+        const cols = Math.max(1, element.columns || 3);
+        return Math.max(cols, element.cellCount || 6);
+    }
+
+    if (element.layoutPreset === "bento-modern") {
+        return Math.max(1, element.columns || 4) * Math.max(1, element.rows || 3);
+    }
+
+    if (element.layoutPreset === "featured-split") {
+        const cols = Math.max(1, element.columns || 3);
+        const rows = Math.max(1, element.rows || 2);
+        const featuredColumnSpan =
+            rows === 1 && cols > 2 ? Math.ceil(cols / 2) : 1;
+        const featuredRowSpan =
+            cols > 1 && rows > 1
+                ? rows
+                : cols === 1 && rows > 2
+                    ? Math.ceil(rows / 2)
+                    : 1;
+
+        return cols * rows - featuredColumnSpan * featuredRowSpan + 1;
+    }
+
+    if (element.layoutPreset === "editorial-magazine") {
+        const cols = Math.max(1, element.columns || 3);
+        const rows = Math.max(1, element.rows || 2);
+        return cols * rows - cols + 1;
+    }
+
+    const cols = Math.max(1, element.columns || 3);
+    const rows = Math.max(1, element.rows || 3);
+    return cols * rows;
+}
+
 export function getGridShadow(element: GridElement): string {
     if (element.shadow === "none") return "none";
     if (element.shadow === "sm") return "0 2px 6px rgba(0, 0, 0, 0.25)";

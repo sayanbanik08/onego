@@ -5,30 +5,32 @@ import type { GridElement } from "../../../types/grid";
 import GridLayoutSection from "./GridLayoutSection";
 import GridStylingSection from "./GridStylingSection";
 import GridDimensionsSection from "./GridDimensionsSection";
-import GridTransformSection from "./GridTransformSection";
-import GridShadowSection from "./GridShadowSection";
+import ImageTransformSection from "../image/ImageTransformSection";
+import ImageShadowSection from "../image/ImageShadowSection";
 
 type GridPropertiesProps = {
     selectedElement: GridElement;
     updateElement: (id: string, updates: Partial<GridElement>) => void;
+    isFloating?: boolean;
 };
 
 export default function GridProperties({
     selectedElement,
     updateElement,
+    isFloating = false,
 }: GridPropertiesProps) {
     const handleUpdate = (updates: Partial<GridElement>) => {
         updateElement(selectedElement.id, updates);
     };
 
     return (
-        <div className="space-y-4 pb-8 text-white w-full min-w-0 overflow-x-hidden">
+        <div className="flex w-full min-w-0 flex-col gap-5 overflow-x-hidden pb-8">
             {/* ── Top Header ────────────────────────────────────────────── */}
-            <div className="rounded-lg border border-gray-800 bg-gray-900/50 px-3 py-3">
+            <div className={`border px-3 py-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
                 <div className="text-sm font-medium text-white">
                     Element {selectedElement.serialNumber}
                 </div>
-                <div className="mt-1 text-xs text-gray-500">
+                <div className={`mt-1 text-xs ${isFloating ? "text-white" : "text-gray-500"}`}>
                     Type: Grid
                 </div>
             </div>
@@ -37,30 +39,37 @@ export default function GridProperties({
             <GridLayoutSection
                 element={selectedElement}
                 updateElement={handleUpdate}
+                isFloating={isFloating}
             />
 
             {/* ── 2. Cell Skeleton Styling (Borders, Corner Radius, Fill) ─ */}
             <GridStylingSection
                 element={selectedElement}
                 updateElement={handleUpdate}
+                isFloating={isFloating}
             />
 
             {/* ── 3. Grid Dimensions (Width & Height with PX / %) ───────── */}
             <GridDimensionsSection
                 element={selectedElement}
                 updateElement={handleUpdate}
+                isFloating={isFloating}
             />
 
             {/* ── 4. Transform & Scale (Size, Rotation, Opacity) ─────────── */}
-            <GridTransformSection
+            <ImageTransformSection
                 element={selectedElement}
                 updateElement={handleUpdate}
+                appearance="neutral"
+                isFloating={isFloating}
             />
 
             {/* ── 5. Shadow Effects ──────────────────────────────────────── */}
-            <GridShadowSection
+            <ImageShadowSection
                 element={selectedElement}
                 updateElement={handleUpdate}
+                appearance="neutral"
+                isFloating={isFloating}
             />
         </div>
     );

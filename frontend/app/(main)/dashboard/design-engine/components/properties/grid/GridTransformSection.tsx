@@ -6,23 +6,24 @@ import type { GridElement } from "../../../types/grid";
 type GridTransformSectionProps = {
     element: GridElement;
     updateElement: (updates: Partial<GridElement>) => void;
+    isFloating?: boolean;
 };
 
 export default function GridTransformSection({
     element,
     updateElement,
+    isFloating = false,
 }: GridTransformSectionProps) {
     return (
-        <div className="space-y-3 rounded-lg border border-gray-800 bg-gray-900/50 p-3 w-full min-w-0 max-w-full overflow-hidden">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Transform & Scale
-            </span>
+        <section className="w-full min-w-0 max-w-full space-y-3">
+            <h3 className="text-sm font-medium text-gray-200">Transform & Scale</h3>
+            <div className={`w-full min-w-0 max-w-full space-y-3 overflow-hidden border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
 
             {/* ── 1. Overall Scale (Size) ─────────────────────────────────── */}
             <div className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-300">Overall Scale (Size)</span>
-                    <span className="font-mono text-gray-400">
+                    <span className={isFloating ? "text-white" : "text-gray-400"}>Overall Scale (Size)</span>
+                    <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                         {element.size ?? 100}%
                     </span>
                 </div>
@@ -35,21 +36,21 @@ export default function GridTransformSection({
                     onChange={(e) =>
                         updateElement({ size: Number(e.target.value) })
                     }
-                    className="w-full cursor-pointer accent-blue-500"
+                    className="w-full cursor-pointer accent-neutral-400"
                 />
             </div>
 
             {/* ── 2. Rotation ─────────────────────────────────────────────── */}
             <div className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-300">Rotation</span>
-                    <div className="flex items-center gap-1.5 font-mono text-xs text-gray-400">
+                    <span className={isFloating ? "text-white" : "text-gray-400"}>Rotation</span>
+                    <div className={`flex items-center gap-1.5 font-mono text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
                         <span>{element.rotation ?? 0}°</span>
                         {element.rotation !== 0 && (
                             <button
                                 type="button"
                                 onClick={() => updateElement({ rotation: 0 })}
-                                className="text-[10px] text-blue-400 hover:underline"
+                                className="text-[10px] text-gray-400 hover:text-white hover:underline"
                             >
                                 Reset
                             </button>
@@ -65,15 +66,15 @@ export default function GridTransformSection({
                     onChange={(e) =>
                         updateElement({ rotation: Number(e.target.value) })
                     }
-                    className="w-full cursor-pointer accent-blue-500"
+                    className="w-full cursor-pointer accent-neutral-400"
                 />
             </div>
 
             {/* ── 3. Opacity ──────────────────────────────────────────────── */}
             <div className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-300">Opacity</span>
-                    <span className="font-mono text-gray-400">
+                    <span className={isFloating ? "text-white" : "text-gray-400"}>Opacity</span>
+                    <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
                         {Math.round((element.opacity ?? 1) * 100)}%
                     </span>
                 </div>
@@ -86,9 +87,10 @@ export default function GridTransformSection({
                     onChange={(e) =>
                         updateElement({ opacity: Number(e.target.value) })
                     }
-                    className="w-full cursor-pointer accent-blue-500"
+                    className="w-full cursor-pointer accent-neutral-400"
                 />
             </div>
-        </div>
+            </div>
+        </section>
     );
 }

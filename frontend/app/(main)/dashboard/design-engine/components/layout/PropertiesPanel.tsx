@@ -315,6 +315,7 @@ export default function PropertiesPanel({
                 <GridProperties
                     selectedElement={selectedElement as GridElement}
                     updateElement={updateElement as any}
+                    isFloating={isPropertiesFloating}
                 />
             );
         }

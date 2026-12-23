@@ -1,4 +1,6 @@
 import { DEFAULT_BACKGROUND_SETTINGS } from "../constants/defaults";
+import type { CanvasElement } from "../types/elements";
+import type { GridElement } from "../types/grid";
 import type { CanvasDocument, DesignWorkspace } from "../types/workspace";
 
 export const DESIGN_WORKSPACE_STORAGE_KEY = "onego.design-engine.workspace.v1";
@@ -24,6 +26,16 @@ export function createDesignWorkspace(): DesignWorkspace {
     };
 }
 
+function removeLegacyGridCellHeight(element: CanvasElement): CanvasElement {
+    if (element.type !== "grid") return element;
+
+    const gridElement = { ...element } as GridElement & {
+        cellHeight?: number;
+    };
+    delete gridElement.cellHeight;
+    return gridElement;
+}
+
 export function loadDesignWorkspace(): DesignWorkspace {
     try {
         const stored = window.localStorage.getItem(DESIGN_WORKSPACE_STORAGE_KEY);
@@ -46,17 +58,22 @@ export function loadDesignWorkspace(): DesignWorkspace {
             return createDesignWorkspace();
         }
 
-        const activeCanvasId = canvases.some(
+        const normalizedCanvases = canvases.map((canvas) => ({
+            ...canvas,
+            elements: canvas.elements.map(removeLegacyGridCellHeight),
+        }));
+
+        const activeCanvasId = normalizedCanvases.some(
             (canvas) => canvas.id === parsed.activeCanvasId
         )
             ? parsed.activeCanvasId!
-            : canvases[0].id;
+            : normalizedCanvases[0].id;
 
         return {
             schemaVersion: 1,
             id: parsed.id,
             activeCanvasId,
-            canvases,
+            canvases: normalizedCanvases,
             sharedNavigation: parsed.sharedNavigation ?? null,
         };
     } catch {

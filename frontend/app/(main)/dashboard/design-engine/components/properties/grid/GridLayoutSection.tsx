@@ -1,12 +1,13 @@
 "use client";
 
 import React from "react";
-import { Columns, Sparkles, LayoutGrid, Plus, Minus } from "lucide-react";
+import { LayoutGrid, Plus, Minus } from "lucide-react";
 import type { GridElement, GridLayoutPreset } from "../../../types/grid";
 
 type GridLayoutSectionProps = {
     element: GridElement;
     updateElement: (updates: Partial<GridElement>) => void;
+    isFloating?: boolean;
 };
 
 const GRID_PRESETS: {
@@ -72,7 +73,7 @@ const GRID_PRESETS: {
     {
         id: "custom",
         label: "Custom Grid",
-        description: "Full manual control over rows, columns & cells",
+        description: "Set rows and columns; cells fill the grid automatically",
         defaultCols: 3,
         defaultRows: 2,
         defaultGap: 12,
@@ -84,6 +85,7 @@ const GRID_PRESETS: {
 export default function GridLayoutSection({
     element,
     updateElement,
+    isFloating = false,
 }: GridLayoutSectionProps) {
     const handleSelectPreset = (preset: (typeof GRID_PRESETS)[0]) => {
         updateElement({
@@ -91,73 +93,104 @@ export default function GridLayoutSection({
             columns: preset.defaultCols,
             rows: preset.defaultRows,
             gap: preset.defaultGap,
-            cellCount: preset.defaultCount,
+            cellCount: preset.id === "bento-modern" ||
+                preset.id === "featured-split" ||
+                preset.id === "editorial-magazine"
+                ? preset.defaultCols * preset.defaultRows
+                : preset.defaultCount,
         });
     };
 
+    const updateGridDimension = (
+        dimension: "columns" | "rows",
+        value: number
+    ) => {
+        const nextColumns =
+            dimension === "columns" ? value : element.columns ?? 3;
+        const nextRows =
+            dimension === "rows" ? value : element.rows ?? 3;
+        const updates: Partial<GridElement> = { [dimension]: value };
+
+        if (element.layoutPreset !== "pinterest-masonry") {
+            updates.cellCount = nextColumns * nextRows;
+        }
+        if (
+            element.layoutPreset !== "custom" &&
+            element.layoutPreset !== "pinterest-masonry" &&
+            element.layoutPreset !== "bento-modern" &&
+            element.layoutPreset !== "featured-split" &&
+            element.layoutPreset !== "editorial-magazine" &&
+            element.layoutPreset !== "classic-uniform"
+        ) {
+            updates.layoutPreset = "custom";
+        }
+
+        updateElement(updates);
+    };
+
     return (
-        <div className="space-y-3.5 rounded-lg border border-gray-800 bg-gray-900/50 p-3 w-full min-w-0 max-w-full overflow-hidden">
+        <section className="w-full min-w-0 max-w-full space-y-3">
             {/* Header */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 min-w-0">
-                    <LayoutGrid size={14} className="text-blue-400 shrink-0" />
-                    <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 truncate">
-                        Grid Layout & Presets
+            <h3 className="text-sm font-medium text-gray-200">
+                Grid Layout & Presets
+            </h3>
+            <div className={`w-full min-w-0 max-w-full space-y-3.5 overflow-hidden border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                        <LayoutGrid
+                            size={14}
+                            className={`shrink-0 ${isFloating ? "text-white" : "text-gray-400"}`}
+                        />
+                        <span className={`text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
+                            Selected preset
+                        </span>
+                    </div>
+                    <span className={`truncate text-xs capitalize ${isFloating ? "text-white" : "text-gray-400"}`}>
+                        {element.layoutPreset.replace("-", " ")}
                     </span>
                 </div>
-                <span className="text-[10px] text-gray-500 capitalize">
-                    {element.layoutPreset.replace("-", " ")}
-                </span>
-            </div>
 
-            {/* Presets Grid */}
-            <div className="grid grid-cols-2 gap-1.5">
-                {GRID_PRESETS.map((preset) => {
-                    const isSelected = element.layoutPreset === preset.id;
-                    return (
-                        <button
-                            key={preset.id}
-                            type="button"
-                            onClick={() => handleSelectPreset(preset)}
-                            className={`flex items-center justify-between rounded-lg border p-2 text-left transition ${
-                                isSelected
-                                    ? "border-blue-500 bg-blue-600/15 text-white ring-1 ring-blue-500/50"
-                                    : "border-gray-800 bg-gray-950/60 text-gray-400 hover:border-gray-700 hover:text-white"
-                            }`}
-                        >
-                            <span className="text-xs font-medium text-white truncate mr-1">
-                                {preset.label}
-                            </span>
-                            <span className="text-xs shrink-0">
-                                {preset.previewBadge}
-                            </span>
-                        </button>
-                    );
-                })}
-            </div>
+                {/* Presets Grid */}
+                <div className="grid grid-cols-2 gap-1.5">
+                    {GRID_PRESETS.map((preset) => {
+                        const isSelected = element.layoutPreset === preset.id;
+                        return (
+                            <button
+                                key={preset.id}
+                                type="button"
+                                onClick={() => handleSelectPreset(preset)}
+                                className={`flex min-w-0 items-center justify-between border p-2 text-left transition ${
+                                    isSelected
+                                        ? "border-neutral-400 bg-neutral-700 text-white"
+                                        : "border-neutral-700 bg-neutral-950 text-gray-400 hover:border-neutral-400 hover:text-white"
+                                }`}
+                            >
+                                <span className="mr-1 truncate text-xs font-medium text-white">
+                                    {preset.label}
+                                </span>
+                                <span className="shrink-0 text-xs">
+                                    {preset.previewBadge}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
 
-            {/* Grid Columns, Rows & Count Controls (Normal inputs without slider limits) */}
-            <div className="space-y-2.5 border-t border-gray-800/80 pt-2.5">
+            {/* Grid Columns, Rows & Count Controls */}
+                <div className="space-y-3">
                 {/* Columns */}
-                <div className="flex items-center justify-between rounded-lg border border-gray-800 bg-gray-950/70 px-3 py-2">
-                    <div>
-                        <div className="text-xs font-medium text-gray-200">Columns</div>
-                        <div className="text-[10px] text-gray-500">Number of vertical columns</div>
-                    </div>
-                    <div className="flex items-center rounded-md border border-gray-700 bg-gray-900 p-0.5">
+                <div className="space-y-1">
+                    <div className="text-xs font-medium text-gray-200">Columns</div>
+                    <div className={`flex items-center justify-between gap-2 border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                        <div className={`text-[10px] ${isFloating ? "text-white" : "text-gray-500"}`}>Number of vertical columns</div>
+                        <div className="flex items-center border border-neutral-500 bg-neutral-950 p-0.5">
                         <button
                             type="button"
                             onClick={() => {
                                 const nextCols = Math.max(1, (element.columns ?? 3) - 1);
-                                updateElement({
-                                    columns: nextCols,
-                                    ...(element.layoutPreset !== "custom" &&
-                                    element.layoutPreset !== "pinterest-masonry"
-                                        ? { layoutPreset: "custom" }
-                                        : {}),
-                                });
+                                updateGridDimension("columns", nextCols);
                             }}
-                            className="flex h-7 w-7 items-center justify-center rounded text-gray-400 hover:bg-gray-800 hover:text-white transition active:scale-95"
+                            className="flex h-7 w-7 items-center justify-center text-gray-400 transition hover:bg-neutral-800 hover:text-white active:scale-95"
                             title="Decrease columns"
                         >
                             <Minus size={13} />
@@ -168,13 +201,10 @@ export default function GridLayoutSection({
                             value={element.columns ?? 3}
                             onChange={(e) => {
                                 const val = parseInt(e.target.value, 10);
-                                updateElement({
-                                    columns: isNaN(val) ? 1 : Math.max(1, val),
-                                    ...(element.layoutPreset !== "custom" &&
-                                    element.layoutPreset !== "pinterest-masonry"
-                                        ? { layoutPreset: "custom" }
-                                        : {}),
-                                });
+                                updateGridDimension(
+                                    "columns",
+                                    isNaN(val) ? 1 : Math.max(1, val)
+                                );
                             }}
                             className="w-14 bg-transparent text-center font-mono text-xs text-white focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         />
@@ -182,42 +212,31 @@ export default function GridLayoutSection({
                             type="button"
                             onClick={() => {
                                 const nextCols = (element.columns ?? 3) + 1;
-                                updateElement({
-                                    columns: nextCols,
-                                    ...(element.layoutPreset !== "custom" &&
-                                    element.layoutPreset !== "pinterest-masonry"
-                                        ? { layoutPreset: "custom" }
-                                        : {}),
-                                });
+                                updateGridDimension("columns", nextCols);
                             }}
-                            className="flex h-7 w-7 items-center justify-center rounded text-gray-400 hover:bg-gray-800 hover:text-white transition active:scale-95"
+                            className="flex h-7 w-7 items-center justify-center text-gray-400 transition hover:bg-neutral-800 hover:text-white active:scale-95"
                             title="Increase columns"
                         >
                             <Plus size={13} />
                         </button>
+                        </div>
                     </div>
                 </div>
 
                 {/* Rows (applicable to non-pinterest layouts) */}
                 {element.layoutPreset !== "pinterest-masonry" && (
-                    <div className="flex items-center justify-between rounded-lg border border-gray-800 bg-gray-950/70 px-3 py-2">
-                        <div>
-                            <div className="text-xs font-medium text-gray-200">Rows</div>
-                            <div className="text-[10px] text-gray-500">Number of horizontal rows</div>
-                        </div>
-                        <div className="flex items-center rounded-md border border-gray-700 bg-gray-900 p-0.5">
+                    <div className="space-y-1">
+                        <div className="text-xs font-medium text-gray-200">Rows</div>
+                        <div className={`flex items-center justify-between gap-2 border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                            <div className={`text-[10px] ${isFloating ? "text-white" : "text-gray-500"}`}>Number of horizontal rows</div>
+                            <div className="flex items-center border border-neutral-500 bg-neutral-950 p-0.5">
                             <button
                                 type="button"
                                 onClick={() => {
                                     const nextRows = Math.max(1, (element.rows ?? 3) - 1);
-                                    updateElement({
-                                        rows: nextRows,
-                                        ...(element.layoutPreset !== "custom"
-                                            ? { layoutPreset: "custom" }
-                                            : {}),
-                                    });
+                                    updateGridDimension("rows", nextRows);
                                 }}
-                                className="flex h-7 w-7 items-center justify-center rounded text-gray-400 hover:bg-gray-800 hover:text-white transition active:scale-95"
+                                className="flex h-7 w-7 items-center justify-center text-gray-400 transition hover:bg-neutral-800 hover:text-white active:scale-95"
                                 title="Decrease rows"
                             >
                                 <Minus size={13} />
@@ -228,12 +247,10 @@ export default function GridLayoutSection({
                                 value={element.rows ?? 3}
                                 onChange={(e) => {
                                     const val = parseInt(e.target.value, 10);
-                                    updateElement({
-                                        rows: isNaN(val) ? 1 : Math.max(1, val),
-                                        ...(element.layoutPreset !== "custom"
-                                            ? { layoutPreset: "custom" }
-                                            : {}),
-                                    });
+                                    updateGridDimension(
+                                        "rows",
+                                        isNaN(val) ? 1 : Math.max(1, val)
+                                    );
                                 }}
                                 className="w-14 bg-transparent text-center font-mono text-xs text-white focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                             />
@@ -241,46 +258,36 @@ export default function GridLayoutSection({
                                 type="button"
                                 onClick={() => {
                                     const nextRows = (element.rows ?? 3) + 1;
-                                    updateElement({
-                                        rows: nextRows,
-                                        ...(element.layoutPreset !== "custom"
-                                            ? { layoutPreset: "custom" }
-                                            : {}),
-                                    });
+                                    updateGridDimension("rows", nextRows);
                                 }}
-                                className="flex h-7 w-7 items-center justify-center rounded text-gray-400 hover:bg-gray-800 hover:text-white transition active:scale-95"
+                                className="flex h-7 w-7 items-center justify-center text-gray-400 transition hover:bg-neutral-800 hover:text-white active:scale-95"
                                 title="Increase rows"
                             >
                                 <Plus size={13} />
                             </button>
+                            </div>
                         </div>
                     </div>
                 )}
 
-                {/* Number of Skeleton Pins / Cells (for Pinterest & Custom) */}
-                {(element.layoutPreset === "pinterest-masonry" ||
-                    element.layoutPreset === "custom") && (
-                    <div className="flex items-center justify-between rounded-lg border border-gray-800 bg-gray-950/70 px-3 py-2">
-                        <div>
-                            <div className="text-xs font-medium text-gray-200">
-                                {element.layoutPreset === "pinterest-masonry"
-                                    ? "Total Pins"
-                                    : "Total Cells"}
-                            </div>
-                            <div className="text-[10px] text-gray-500">
-                                {element.layoutPreset === "pinterest-masonry"
-                                    ? "Pins in waterfall layout"
-                                    : "Placeholder cells in grid"}
-                            </div>
+                {/* Number of Skeleton Pins */}
+                {element.layoutPreset === "pinterest-masonry" && (
+                    <div className="space-y-1">
+                        <div className="text-xs font-medium text-gray-200">
+                            Total Pins
                         </div>
-                        <div className="flex items-center rounded-md border border-gray-700 bg-gray-900 p-0.5">
+                        <div className={`flex items-center justify-between gap-2 border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                            <div className={`text-[10px] ${isFloating ? "text-white" : "text-gray-500"}`}>
+                                Pins in waterfall layout
+                            </div>
+                            <div className="flex items-center border border-neutral-500 bg-neutral-950 p-0.5">
                             <button
                                 type="button"
                                 onClick={() => {
                                     const nextCount = Math.max(1, (element.cellCount ?? 6) - 1);
                                     updateElement({ cellCount: nextCount });
                                 }}
-                                className="flex h-7 w-7 items-center justify-center rounded text-gray-400 hover:bg-gray-800 hover:text-white transition active:scale-95"
+                                className="flex h-7 w-7 items-center justify-center text-gray-400 transition hover:bg-neutral-800 hover:text-white active:scale-95"
                                 title="Decrease total count"
                             >
                                 <Minus size={13} />
@@ -303,20 +310,23 @@ export default function GridLayoutSection({
                                     const nextCount = (element.cellCount ?? 6) + 1;
                                     updateElement({ cellCount: nextCount });
                                 }}
-                                className="flex h-7 w-7 items-center justify-center rounded text-gray-400 hover:bg-gray-800 hover:text-white transition active:scale-95"
+                                className="flex h-7 w-7 items-center justify-center text-gray-400 transition hover:bg-neutral-800 hover:text-white active:scale-95"
                                 title="Increase total count"
                             >
                                 <Plus size={13} />
                             </button>
+                            </div>
                         </div>
                     </div>
                 )}
 
                 {/* Gap Slider */}
-                <div className="space-y-1 pt-1">
-                    <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-300">Grid Gap</span>
-                        <div className="flex items-center gap-1">
+                <div className="space-y-1">
+                    <div className="text-xs font-medium text-gray-200">Grid Gap</div>
+                    <div className={`border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                        <div className="flex items-center justify-between gap-2">
+                            <span className={`text-[10px] ${isFloating ? "text-white" : "text-gray-500"}`}>Space between grid cells</span>
+                            <div className="flex items-center gap-1">
                             <input
                                 type="number"
                                 min={0}
@@ -325,24 +335,28 @@ export default function GridLayoutSection({
                                     const val = parseInt(e.target.value, 10);
                                     updateElement({ gap: isNaN(val) ? 0 : Math.max(0, val) });
                                 }}
-                                className="w-12 rounded border border-gray-700 bg-gray-950 px-1 py-0.5 text-center font-mono text-xs text-white focus:border-blue-500 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                className="w-12 border border-neutral-500 bg-neutral-950 px-1 py-0.5 text-center font-mono text-xs text-white focus:border-neutral-300 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                             />
-                            <span className="text-gray-500 text-[10px]">px</span>
+                            <span className={`text-[10px] ${isFloating ? "text-white" : "text-gray-500"}`}>
+                                px
+                            </span>
+                            </div>
                         </div>
+                        <input
+                            type="range"
+                            min={0}
+                            max={60}
+                            step={1}
+                            value={element.gap ?? 14}
+                            onChange={(e) =>
+                                updateElement({ gap: Number(e.target.value) })
+                            }
+                            className="mt-2 w-full cursor-pointer accent-neutral-400"
+                        />
                     </div>
-                    <input
-                        type="range"
-                        min={0}
-                        max={60}
-                        step={1}
-                        value={element.gap ?? 14}
-                        onChange={(e) =>
-                            updateElement({ gap: Number(e.target.value) })
-                        }
-                        className="w-full cursor-pointer accent-blue-500"
-                    />
+                </div>
                 </div>
             </div>
-        </div>
+        </section>
     );
 }
