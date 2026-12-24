@@ -20,15 +20,19 @@ export default function NeonGlowCard({
 }: CardStyleProps) {
     return (
         <div
-            className="group relative flex flex-col justify-between overflow-hidden transition-all duration-300 hover:shadow-2xl"
+            className="group relative flex flex-col justify-between overflow-hidden transition-[background-color,border-color,border-radius,box-shadow] duration-300 hover:shadow-2xl"
             style={{
                 width: "100%",
                 minHeight: `${cardMinHeight}px`,
                 backgroundColor: cardBgColor,
                 borderRadius: `${element.borderRadius ?? 16}%`,
-                border: `${element.cardBorderWidth ?? 0}px solid ${
-                    element.cardBorderColor || "transparent"
-                }`,
+                border:
+                    element.cardBorderStyle === "none" ||
+                    (element.cardBorderWidth ?? 0) === 0
+                        ? "none"
+                        : `${element.cardBorderWidth ?? 0}px ${
+                              element.cardBorderStyle || "solid"
+                          } ${element.cardBorderColor || "transparent"}`,
                 boxShadow: shadowStyle,
             }}
         >

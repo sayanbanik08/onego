@@ -4,7 +4,7 @@ export type CardStyle =
     | "neumorphic"
     | "social-marquee";
 
-export type CardShadow = "none" | "sm" | "md" | "lg" | "neon" | "neumorphic";
+export type CardShadow = ButtonShadowPreset;
 
 export type SocialPlatformKey =
     | "vimeo"
@@ -32,6 +32,7 @@ export type SocialHandleItem = {
     customColor?: string;
 };
 import type { EraserPath } from "./common";
+import type { ButtonShadowPreset } from "./button";
 
 export type CardElement = {
     id: string;
@@ -45,12 +46,20 @@ export type CardElement = {
 
     // Dimensions & Container
     cardWidth: number;
+    cardWidthUnit?: "px" | "%";
     cardMinHeight: number;
+    cardMinHeightUnit?: "px" | "%";
     cardBg: string;
     cardBorderWidth: number;
     cardBorderColor: string;
+    cardBorderStyle?: "solid" | "dashed" | "dotted" | "none";
     borderRadius: number;
     shadow: CardShadow;
+    shadowColor: string;
+    shadowBlur: number;
+    shadowOffsetX: number;
+    shadowOffsetY: number;
+    shadowSpread: number;
     accentColor: string;
 
     // Section 1: Heading

@@ -10,6 +10,7 @@ import CardRenderer from "./CardRenderer";
 import {
     pointsToSvgPath,
     canvasPointsToElementLocal,
+    getElementDimensions,
 } from "../../../../utils/canvasUtils";
 
 type CanvasCardElementProps = {
@@ -41,8 +42,9 @@ export function CanvasCardElement({
     deleteElement,
     updateElement,
 }: CanvasCardElementProps) {
-    const cardW = card.cardWidth ?? 320;
-    const cardH = card.cardMinHeight ?? 220;
+    const dimensions = getElementDimensions(card);
+    const cardW = dimensions.width;
+    const cardH = dimensions.height;
     const scale = (card.size ?? 100) / 100;
 
     const liveCardEraserPath =

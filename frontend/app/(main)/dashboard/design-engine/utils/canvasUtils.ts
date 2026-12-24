@@ -416,8 +416,12 @@ export function getElementDimensions(
     if (el.type === "card") {
         const card = el as CardElement;
         return {
-            width: card.cardWidth ?? 320,
-            height: card.cardMinHeight ?? 220,
+            width: card.cardWidthUnit === "%"
+                ? Math.max(40, Math.round(((card.cardWidth ?? 320) / 100) * (canvasSize?.width ?? 1200)))
+                : card.cardWidth ?? 320,
+            height: card.cardMinHeightUnit === "%"
+                ? Math.max(40, Math.round(((card.cardMinHeight ?? 220) / 100) * (canvasSize?.height ?? 1120)))
+                : card.cardMinHeight ?? 220,
             scale: (card.size ?? 100) / 100 || 1,
             origin: "top-left",
         };

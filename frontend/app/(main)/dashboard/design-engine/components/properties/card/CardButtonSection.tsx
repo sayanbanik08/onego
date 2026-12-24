@@ -7,16 +7,16 @@ import type { CardElement } from "../../../types/card";
 export function CardButtonSection({
     element: el,
     updateElement,
+    isFloating = false,
 }: {
     element: CardElement;
     updateElement: (updates: Partial<CardElement>) => void;
+    isFloating?: boolean;
 }) {
     return (
-        <div className="space-y-3 rounded-lg border border-gray-800 bg-gray-900/50 p-3">
-            <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Button (Optional)
-                </label>
+        <section className="w-full min-w-0 max-w-full space-y-3">
+            <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-medium text-gray-200">Button (Optional)</h3>
                 <button
                     type="button"
                     role="switch"
@@ -24,166 +24,192 @@ export function CardButtonSection({
                     onClick={() =>
                         updateElement({ showButton: !el.showButton })
                     }
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500/50 ${
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors ${
                         el.showButton
-                            ? "bg-blue-600 shadow-[0_0_12px_rgba(37,99,235,0.4)]"
-                            : "border border-gray-700 bg-gray-800 hover:bg-gray-700"
+                            ? "border-neutral-300 bg-neutral-600"
+                            : "border-neutral-500 bg-neutral-800"
                     }`}
                     title={el.showButton ? "Button Enabled" : "Button Disabled"}
                 >
                     <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-[0_2px_4px_rgba(0,0,0,0.3)] transition-transform duration-200 ease-in-out ${
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${
                             el.showButton ? "translate-x-5" : "translate-x-0"
                         }`}
                     />
                 </button>
             </div>
-
+            <div className={`${el.showButton ? "space-y-3 border p-3" : "hidden"} ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
             {el.showButton && (
-                <div className="space-y-3 pt-1">
+                <div className="space-y-3">
                     <div className="space-y-1">
-                        <span className="text-xs text-gray-300">
-                            Button Text
-                        </span>
-                        <input
-                            type="text"
-                            value={el.buttonText}
-                            onChange={(e) =>
-                                updateElement({ buttonText: e.target.value })
-                            }
-                            className="w-full rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
-                        />
+                        <div className={`text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
+                            Map To (Redirect Link)
+                        </div>
+                        <div className={`border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                            <div className="flex items-center gap-2">
+                                <input
+                                    type="text"
+                                    placeholder="https://example.com"
+                                    value={el.buttonLink}
+                                    onChange={(e) =>
+                                        updateElement({
+                                            buttonLink: e.target.value,
+                                        })
+                                    }
+                                    className="min-w-0 flex-1 border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-sm text-white outline-none focus:border-neutral-300"
+                                />
+                                {el.buttonLink && (
+                                    <a
+                                        href={
+                                            el.buttonLink.startsWith("http")
+                                                ? el.buttonLink
+                                                : `https://${el.buttonLink}`
+                                        }
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex h-9 w-9 shrink-0 items-center justify-center border border-neutral-500 bg-neutral-900 text-gray-400 transition hover:text-white"
+                                        title="Open link"
+                                    >
+                                        <ExternalLink size={14} />
+                                    </a>
+                                )}
+                            </div>
+                        </div>
                     </div>
 
                     <div className="space-y-1">
-                        <span className="text-xs text-gray-300">
-                            Map To (Redirect Link)
-                        </span>
-                        <div className="flex items-center gap-2">
+                        <div className={`text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
+                            Button Text
+                        </div>
+                        <div className={`border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
                             <input
                                 type="text"
-                                placeholder="https://example.com"
-                                value={el.buttonLink}
+                                value={el.buttonText}
                                 onChange={(e) =>
-                                    updateElement({
-                                        buttonLink: e.target.value,
-                                    })
+                                    updateElement({ buttonText: e.target.value })
                                 }
-                                className="flex-1 min-w-0 rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+                                className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-2 text-sm text-white outline-none focus:border-neutral-300"
                             />
-                            {el.buttonLink && (
-                                <a
-                                    href={
-                                        el.buttonLink.startsWith("http")
-                                            ? el.buttonLink
-                                            : `https://${el.buttonLink}`
-                                    }
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-700 bg-gray-800 text-gray-400 transition hover:text-white"
-                                    title="Open link"
-                                >
-                                    <ExternalLink size={14} />
-                                </a>
-                            )}
                         </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs">
-                            <span className="text-gray-300">Font Size</span>
-                            <span className="font-mono text-gray-400">
-                                {el.buttonFontSize}px
-                            </span>
-                        </div>
-                        <input
-                            type="range"
-                            min={10}
-                            max={24}
-                            step={1}
-                            value={el.buttonFontSize}
-                            onChange={(e) =>
-                                updateElement({
-                                    buttonFontSize: Number(e.target.value),
-                                })
-                            }
-                            className="w-full cursor-pointer accent-blue-500"
-                        />
-                    </div>
-
-                    <div className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs">
-                            <span className="text-gray-300">
-                                Button Radius
-                            </span>
-                            <span className="font-mono text-gray-400">
-                                {el.buttonBorderRadius}px
-                            </span>
-                        </div>
-                        <input
-                            type="range"
-                            min={0}
-                            max={40}
-                            step={2}
-                            value={el.buttonBorderRadius}
-                            onChange={(e) =>
-                                updateElement({
-                                    buttonBorderRadius: Number(
-                                        e.target.value
-                                    ),
-                                })
-                            }
-                            className="w-full cursor-pointer accent-blue-500"
-                        />
                     </div>
 
                     <div className="space-y-1">
-                        <span className="text-xs text-gray-300">
-                            Padding (X / Y)
-                        </span>
-                        <div className="flex gap-2">
-                            <div className="flex-1 min-w-0">
+                        <div className={`text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
+                            Font Size
+                        </div>
+                        <div className={`flex items-center justify-between gap-3 border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                            <span className={`text-[10px] ${isFloating ? "text-white" : "text-gray-500"}`}>
+                                Adjust the button text size
+                            </span>
+                            <div className="w-1/2 min-w-0 space-y-1">
+                                <div className="flex justify-end text-xs">
+                                    <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
+                                        {el.buttonFontSize}px
+                                    </span>
+                                </div>
                                 <input
-                                    type="number"
-                                    min={4}
-                                    max={48}
-                                    value={el.buttonPaddingX}
-                                    onChange={(e) =>
-                                        updateElement({
-                                            buttonPaddingX: Number(
-                                                e.target.value
-                                            ),
-                                        })
-                                    }
-                                    className="w-full rounded-lg border border-gray-700 bg-gray-900 px-3 py-1.5 text-sm text-white outline-none focus:border-blue-500"
-                                    placeholder="Padding X"
-                                />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <input
-                                    type="number"
-                                    min={2}
+                                    type="range"
+                                    min={10}
                                     max={24}
-                                    value={el.buttonPaddingY}
+                                    step={1}
+                                    value={el.buttonFontSize}
                                     onChange={(e) =>
                                         updateElement({
-                                            buttonPaddingY: Number(
-                                                e.target.value
-                                            ),
+                                            buttonFontSize: Number(e.target.value),
                                         })
                                     }
-                                    className="w-full rounded-lg border border-gray-700 bg-gray-900 px-3 py-1.5 text-sm text-white outline-none focus:border-blue-500"
-                                    placeholder="Padding Y"
+                                    className="w-full cursor-pointer accent-neutral-400"
                                 />
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs text-gray-300">
+                    <div className="space-y-1">
+                        <div className={`text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
+                            Padding (X / Y)
+                        </div>
+                        <div className={`border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                            <div className="flex gap-2">
+                                <div className="flex-1 min-w-0">
+                                    <input
+                                        type="number"
+                                        min={4}
+                                        max={48}
+                                        value={el.buttonPaddingX}
+                                        onChange={(e) =>
+                                            updateElement({
+                                                buttonPaddingX: Number(
+                                                    e.target.value
+                                                ),
+                                            })
+                                        }
+                                        className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-1.5 text-sm text-white outline-none focus:border-neutral-300"
+                                        placeholder="Padding X"
+                                    />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <input
+                                        type="number"
+                                        min={2}
+                                        max={24}
+                                        value={el.buttonPaddingY}
+                                        onChange={(e) =>
+                                            updateElement({
+                                                buttonPaddingY: Number(
+                                                    e.target.value
+                                                ),
+                                            })
+                                        }
+                                        className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-1.5 text-sm text-white outline-none focus:border-neutral-300"
+                                        placeholder="Padding Y"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-1">
+                        <div className={`text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
+                            Button Radius
+                        </div>
+                        <div className={`flex items-center justify-between gap-3 border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                            <span className={`text-[10px] ${isFloating ? "text-white" : "text-gray-500"}`}>
+                                Round the button corners
+                            </span>
+                            <div className="w-1/2 min-w-0 space-y-1">
+                                <div className="flex justify-end text-xs">
+                                    <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
+                                        {el.buttonBorderRadius}px
+                                    </span>
+                                </div>
+                                <input
+                                    type="range"
+                                    min={0}
+                                    max={40}
+                                    step={2}
+                                    value={el.buttonBorderRadius}
+                                    onChange={(e) =>
+                                        updateElement({
+                                            buttonBorderRadius: Number(
+                                                e.target.value
+                                            ),
+                                        })
+                                    }
+                                    className="w-full cursor-pointer accent-neutral-400"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-1">
+                        <div className={`text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
                             Button Background
-                        </span>
-                        <div className="flex items-center gap-2">
+                        </div>
+                        <div className={`flex items-center justify-between gap-2 border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                            <span className={`text-[10px] ${isFloating ? "text-white" : "text-gray-500"}`}>
+                                Fill color for the button
+                            </span>
+                            <div className="flex items-center gap-2">
                             <input
                                 type="color"
                                 value={el.buttonBgColor}
@@ -192,19 +218,24 @@ export function CardButtonSection({
                                         buttonBgColor: e.target.value,
                                     })
                                 }
-                                className="h-7 w-9 cursor-pointer rounded border border-gray-700 bg-gray-900"
+                                className="h-7 w-9 cursor-pointer border border-neutral-500 bg-neutral-900"
                             />
-                            <span className="font-mono text-xs text-gray-400">
+                            <span className={`font-mono text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
                                 {el.buttonBgColor}
                             </span>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs text-gray-300">
+                    <div className="space-y-1">
+                        <div className={`text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
                             Button Text Color
-                        </span>
-                        <div className="flex items-center gap-2">
+                        </div>
+                        <div className={`flex items-center justify-between gap-2 border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                            <span className={`text-[10px] ${isFloating ? "text-white" : "text-gray-500"}`}>
+                                Color of the button label
+                            </span>
+                            <div className="flex items-center gap-2">
                             <input
                                 type="color"
                                 value={el.buttonTextColor}
@@ -213,15 +244,17 @@ export function CardButtonSection({
                                         buttonTextColor: e.target.value,
                                     })
                                 }
-                                className="h-7 w-9 cursor-pointer rounded border border-gray-700 bg-gray-900"
+                                className="h-7 w-9 cursor-pointer border border-neutral-500 bg-neutral-900"
                             />
-                            <span className="font-mono text-xs text-gray-400">
+                            <span className={`font-mono text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
                                 {el.buttonTextColor}
                             </span>
+                            </div>
                         </div>
                     </div>
                 </div>
             )}
-        </div>
+            </div>
+        </section>
     );
 }

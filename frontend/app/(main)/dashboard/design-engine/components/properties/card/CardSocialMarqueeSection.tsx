@@ -33,9 +33,11 @@ export const SOCIAL_PLATFORMS: {
 export function CardSocialMarqueeSection({
     element: el,
     updateElement,
+    isFloating = false,
 }: {
     element: CardElement;
     updateElement: (updates: Partial<CardElement>) => void;
+    isFloating?: boolean;
 }) {
     const [newPlatform, setNewPlatform] =
         useState<SocialPlatformKey>("instagram");
@@ -75,146 +77,161 @@ export function CardSocialMarqueeSection({
     };
 
     return (
-        <div className="space-y-3 rounded-lg border border-gray-800 bg-gray-900/50 p-3">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-400">
-                Social Marquee Settings
-            </label>
+        <section className="w-full min-w-0 max-w-full space-y-3">
+            <h3 className="text-sm font-medium text-gray-200">Social Marquee Settings</h3>
+            <div className={`space-y-3 border p-3 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
 
             {/* Marquee Speed */}
-            <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-300">Scroll Speed</span>
-                    <span className="font-mono text-gray-400">
-                        {el.socialMarqueeSpeed ?? 20}s
-                    </span>
+            <div className="space-y-1">
+                <div className={`text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
+                    Scroll Speed
                 </div>
-                <input
-                    type="range"
-                    min={5}
-                    max={60}
-                    step={5}
-                    value={el.socialMarqueeSpeed ?? 20}
-                    onChange={(e) =>
-                        updateElement({
-                            socialMarqueeSpeed: Number(e.target.value),
-                        })
-                    }
-                    className="w-full cursor-pointer accent-blue-500"
-                />
-                <div className="flex justify-between text-[10px] text-gray-500">
-                    <span>Fast (5s)</span>
-                    <span>Slow (60s)</span>
+                <div className={`flex items-center justify-between gap-3 border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                    <span className={`text-[10px] ${isFloating ? "text-white" : "text-gray-500"}`}>
+                        Adjust the time for each marquee loop
+                    </span>
+                    <div className="w-1/2 min-w-0 space-y-1">
+                        <div className="flex justify-end text-xs">
+                            <span className={`font-mono ${isFloating ? "text-white" : "text-gray-400"}`}>
+                                {el.socialMarqueeSpeed ?? 20}s
+                            </span>
+                        </div>
+                        <input
+                            type="range"
+                            min={5}
+                            max={60}
+                            step={5}
+                            value={el.socialMarqueeSpeed ?? 20}
+                            onChange={(e) =>
+                                updateElement({
+                                    socialMarqueeSpeed: Number(e.target.value),
+                                })
+                            }
+                            className="w-full cursor-pointer accent-neutral-400"
+                        />
+                        <div className={`flex justify-between text-[10px] ${isFloating ? "text-white" : "text-gray-500"}`}>
+                            <span>Fast (5s)</span>
+                            <span>Slow (60s)</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             {/* Existing handles */}
-            <div className="space-y-2 pt-1">
-                <div className="text-xs font-medium text-gray-300">
+            <div className="space-y-1">
+                <div className={`text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
                     Active Handles ({(el.socialHandles ?? []).length})
                 </div>
-                {(el.socialHandles ?? []).map((handle) => (
-                    <div
-                        key={handle.id}
-                        className="space-y-2 rounded-lg border border-gray-800 bg-gray-900/80 p-2.5"
-                    >
-                        <div className="flex items-center gap-2">
-                            <select
-                                value={handle.platform}
+                {(el.socialHandles ?? []).length > 0 && (
+                    <div className={`space-y-2 border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                        {(el.socialHandles ?? []).map((handle) => (
+                        <div
+                            key={handle.id}
+                            className={`space-y-2 border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}
+                        >
+                            <div className="flex items-center gap-2">
+                                <select
+                                    value={handle.platform}
+                                    onChange={(e) =>
+                                        updateSocialHandle(
+                                            handle.id,
+                                            "platform",
+                                            e.target.value
+                                        )
+                                    }
+                                    className="min-w-0 flex-1 border border-neutral-500 bg-neutral-800 px-2 py-1 text-xs text-white outline-none focus:border-neutral-300"
+                                >
+                                    {SOCIAL_PLATFORMS.map((p) => (
+                                        <option key={p.value} value={p.value}>
+                                            {p.label}
+                                        </option>
+                                    ))}
+                                </select>
+                                <button
+                                    type="button"
+                                    onClick={() => removeSocialHandle(handle.id)}
+                                    className="flex h-7 w-7 shrink-0 items-center justify-center border border-red-900 bg-red-950/40 text-red-400 transition hover:bg-red-900/60 hover:text-white"
+                                    title="Delete handle"
+                                >
+                                    <Trash2 size={13} />
+                                </button>
+                            </div>
+                            <input
+                                type="text"
+                                placeholder="Label (e.g. @yourname)"
+                                value={handle.label}
                                 onChange={(e) =>
                                     updateSocialHandle(
                                         handle.id,
-                                        "platform",
+                                        "label",
                                         e.target.value
                                     )
                                 }
-                                className="flex-1 min-w-0 rounded border border-gray-700 bg-gray-800 px-2 py-1 text-xs text-white outline-none"
-                            >
-                                {SOCIAL_PLATFORMS.map((p) => (
-                                    <option key={p.value} value={p.value}>
-                                        {p.label}
-                                    </option>
-                                ))}
-                            </select>
-                            <button
-                                type="button"
-                                onClick={() => removeSocialHandle(handle.id)}
-                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-red-900/30 text-red-400 transition hover:bg-red-900 hover:text-white"
-                                title="Delete handle"
-                            >
-                                <Trash2 size={13} />
-                            </button>
+                                className="w-full border border-neutral-500 bg-neutral-800 px-2 py-1 text-xs text-white outline-none focus:border-neutral-300"
+                            />
+                            <input
+                                type="text"
+                                placeholder="URL (Map to)"
+                                value={handle.url}
+                                onChange={(e) =>
+                                    updateSocialHandle(
+                                        handle.id,
+                                        "url",
+                                        e.target.value
+                                    )
+                                }
+                                className="w-full border border-neutral-500 bg-neutral-800 px-2 py-1 text-xs text-white outline-none focus:border-neutral-300"
+                            />
                         </div>
-                        <input
-                            type="text"
-                            placeholder="Label (e.g. @yourname)"
-                            value={handle.label}
-                            onChange={(e) =>
-                                updateSocialHandle(
-                                    handle.id,
-                                    "label",
-                                    e.target.value
-                                )
-                            }
-                            className="w-full rounded border border-gray-700 bg-gray-800 px-2 py-1 text-xs text-white outline-none focus:border-blue-500"
-                        />
-                        <input
-                            type="text"
-                            placeholder="URL (Map to)"
-                            value={handle.url}
-                            onChange={(e) =>
-                                updateSocialHandle(
-                                    handle.id,
-                                    "url",
-                                    e.target.value
-                                )
-                            }
-                            className="w-full rounded border border-gray-700 bg-gray-800 px-2 py-1 text-xs text-white outline-none focus:border-blue-500"
-                        />
+                        ))}
                     </div>
-                ))}
+                )}
             </div>
 
             {/* Add new handle */}
-            <div className="space-y-2 rounded-lg border border-dashed border-gray-700 bg-gray-900/40 p-3 pt-2">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+            <div className="space-y-1">
+                <div className={`text-xs ${isFloating ? "text-white" : "text-gray-400"}`}>
                     Add New Handle
                 </div>
-                <select
-                    value={newPlatform}
-                    onChange={(e) =>
-                        setNewPlatform(e.target.value as SocialPlatformKey)
-                    }
-                    className="w-full rounded-lg border border-gray-700 bg-gray-900 px-3 py-1.5 text-xs text-white outline-none"
-                >
-                    {SOCIAL_PLATFORMS.map((p) => (
-                        <option key={p.value} value={p.value}>
-                            {p.label}
-                        </option>
-                    ))}
-                </select>
-                <input
-                    type="text"
-                    placeholder="Label (e.g. @sayan)"
-                    value={newLabel}
-                    onChange={(e) => setNewLabel(e.target.value)}
-                    className="w-full rounded-lg border border-gray-700 bg-gray-900 px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500"
-                />
-                <input
-                    type="text"
-                    placeholder="URL (https://...)"
-                    value={newUrl}
-                    onChange={(e) => setNewUrl(e.target.value)}
-                    className="w-full rounded-lg border border-gray-700 bg-gray-900 px-3 py-1.5 text-xs text-white outline-none focus:border-blue-500"
-                />
-                <button
-                    type="button"
-                    onClick={addSocialHandle}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
-                >
-                    <Plus size={14} />
-                    Add Handle
-                </button>
-            </div>
+                <div className={`space-y-2 border p-2.5 ${isFloating ? "border-white/60" : "border-neutral-700"}`}>
+                    <select
+                        value={newPlatform}
+                        onChange={(e) =>
+                            setNewPlatform(e.target.value as SocialPlatformKey)
+                        }
+                        className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-1.5 text-xs text-white outline-none focus:border-neutral-300"
+                    >
+                        {SOCIAL_PLATFORMS.map((p) => (
+                            <option key={p.value} value={p.value}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+                    <input
+                        type="text"
+                        placeholder="Label (e.g. @sayan)"
+                        value={newLabel}
+                        onChange={(e) => setNewLabel(e.target.value)}
+                        className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-1.5 text-xs text-white outline-none focus:border-neutral-300"
+                    />
+                    <input
+                        type="text"
+                        placeholder="URL (https://...)"
+                        value={newUrl}
+                        onChange={(e) => setNewUrl(e.target.value)}
+                        className="w-full border border-neutral-500 bg-neutral-800 px-2.5 py-1.5 text-xs text-white outline-none focus:border-neutral-300"
+                    />
+                    <button
+                        type="button"
+                        onClick={addSocialHandle}
+                        className="flex w-full items-center justify-center gap-1.5 border border-neutral-500 bg-neutral-800 py-1.5 text-xs font-medium text-white transition hover:border-neutral-300 hover:bg-neutral-700"
+                    >
+                        <Plus size={14} />
+                        Add Handle
+                    </button>
+                </div>
         </div>
+            </div>
+        </section>
     );
 }

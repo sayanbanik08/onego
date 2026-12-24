@@ -12,6 +12,7 @@ export default function NeumorphicCard({
     element,
     cardBgColor,
     cardMinHeight,
+    shadowStyle,
     editingField,
     setEditingField,
     onUpdate,
@@ -22,23 +23,22 @@ export default function NeumorphicCard({
             ? "#e0e0e0"
             : cardBgColor || "#e0e0e0";
 
-    const shadow =
-        element.shadow === "none"
-            ? "none"
-            : "18px 18px 45px rgba(0,0,0,0.14), -18px -18px 45px rgba(255,255,255,0.85)";
-
     return (
         <div
-            className="relative flex flex-col justify-center items-center text-center p-6 gap-3.5 transition-all duration-300"
+            className="relative flex flex-col justify-center items-center text-center p-6 gap-3.5 transition-[background-color,border-color,border-radius,box-shadow] duration-300"
             style={{
                 width: "100%",
                 minHeight: `${cardMinHeight}px`,
                 backgroundColor: bgColor,
                 borderRadius: `${element.borderRadius ?? 32}%`,
-                border: `${element.cardBorderWidth ?? 0}px solid ${
-                    element.cardBorderColor || "transparent"
-                }`,
-                boxShadow: shadow,
+                border:
+                    element.cardBorderStyle === "none" ||
+                    (element.cardBorderWidth ?? 0) === 0
+                        ? "none"
+                        : `${element.cardBorderWidth ?? 0}px ${
+                              element.cardBorderStyle || "solid"
+                          } ${element.cardBorderColor || "transparent"}`,
+                boxShadow: shadowStyle,
             }}
         >
             {/* Section 1: Heading */}

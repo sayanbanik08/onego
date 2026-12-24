@@ -2,6 +2,7 @@
 
 import React from "react";
 import type { CardElement } from "../../../../types/card";
+import { getElementShadow } from "../image/imageHelpers";
 
 export type CardEditingField = "heading" | "body" | "button" | null;
 
@@ -17,18 +18,19 @@ export type CardStyleProps = {
 };
 
 export const getCardShadowStyle = (element: CardElement): string => {
-    if (element.shadow === "none") return "none";
-    if (element.shadow === "sm") return "0 2px 8px rgba(0,0,0,0.25)";
-    if (element.shadow === "md") return "0 8px 24px rgba(0,0,0,0.35)";
-    if (element.shadow === "lg") return "0 16px 48px rgba(0,0,0,0.5)";
-    if (element.shadow === "neon") {
-        const acc = element.accentColor || "#387ef0";
-        return `0 0 20px ${acc}66, 0 0 40px ${acc}33`;
-    }
-    if (element.shadow === "neumorphic") {
+    if (String(element.shadow) === "neumorphic") {
         return "16px 16px 36px rgba(0,0,0,0.18), -16px -16px 36px rgba(255,255,255,0.7)";
     }
-    return "none";
+
+    return getElementShadow({
+        shadow: element.shadow,
+        shadowColor: element.shadowColor,
+        shadowBlur: element.shadowBlur,
+        shadowOffsetX: element.shadowOffsetX,
+        shadowOffsetY: element.shadowOffsetY,
+        shadowSpread: element.shadowSpread,
+        borderColor: element.accentColor || "#387ef0",
+    });
 };
 
 export const handleCardButtonClick = (

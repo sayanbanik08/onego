@@ -254,6 +254,7 @@ export default function PropertiesPanel({
                 <CardProperties
                     selectedElement={selectedElement as CardElement}
                     updateElement={updateElement as any}
+                    isFloating={isPropertiesFloating}
                 />
             );
         }

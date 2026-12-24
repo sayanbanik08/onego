@@ -11,7 +11,7 @@ export default function SocialMarqueeCard({
 }: CardStyleProps) {
     return (
         <div
-            className="relative flex flex-col justify-center overflow-hidden py-3 transition-all duration-300"
+            className="relative flex flex-col justify-center overflow-hidden py-3 transition-[background-color,border-color,border-radius,box-shadow] duration-300"
             style={{
                 width: "100%",
                 minHeight: `${cardMinHeight}px`,

@@ -5,6 +5,7 @@ import type { CardElement } from "../../../../types/card";
 import "./card-animations.css";
 import type { CardEditingField, CardStyleProps } from "./cardShared";
 import { getCardShadowStyle } from "./cardShared";
+import { getElementDimensions } from "../../../../utils/canvasUtils";
 import NeonGlowCard from "./styles/NeonGlowCard";
 import CornerFoldCard from "./styles/CornerFoldCard";
 import NeumorphicCard from "./styles/NeumorphicCard";
@@ -27,8 +28,9 @@ export default function CardRenderer({
 }: CardRendererProps) {
     const [editingField, setEditingField] = useState<CardEditingField>(null);
 
-    const cardWidth = element.cardWidth || 320;
-    const cardMinHeight = element.cardMinHeight || 240;
+    const dimensions = getElementDimensions(element);
+    const cardWidth = dimensions.width;
+    const cardMinHeight = dimensions.height;
     const cardBgColor =
         element.cardBg && element.cardBg !== "transparent"
             ? element.cardBg
@@ -49,7 +51,7 @@ export default function CardRenderer({
 
     return (
         <div
-            className="relative select-none transition-all duration-300"
+            className="relative select-none"
             style={{
                 width: `${cardWidth}px`,
                 minHeight: `${cardMinHeight}px`,
